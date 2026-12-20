@@ -1594,6 +1594,12 @@ html.ys-lg-dark .ys-lg-search-fold .ys-lg-fold-arrow { border-color: #9db8ff !im
 html.ys-lg-dark .ys-lg-search-fold .ys-lg-fold-head {
   background: rgba(120, 150, 255, .16) !important;
 }
+/* 暗色模式：高级筛选内容区必须深色底，否则浅色文字落在站点白底上依然不可见 */
+html.ys-lg-dark #mw-searchoptions,
+html.ys-lg-dark .ys-lg-search-fold .ys-lg-fold-body,
+html.ys-lg-dark .mw-search-form-wrapper {
+  background: var(--lg-glass-bg) !important;
+}
 /* 结果区：卡片化 */
 .searchresults { display: block !important; }
 .mw-search-exists {
