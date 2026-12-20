@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         原神WIKI · Liquid Glass 现代化美化
 // @namespace    https://wiki.biligame.com/ys/
-// @version      2.4.7
-// @description  为「原神WIKI (BWIKI)」注入 Liquid Glass 液态玻璃视觉。v2.4.7 角色页使用自带背景做壁纸（面板开关默认开启）；页脚移除、任务剧情/角色页表格默认展开特例；首页底部大区块默认折叠；评论区收起；折叠表格卡片；烤色PNG按钮自动滤镜。自带可拖拽控制面板。
+// @version      2.4.8
+// @description  为「原神WIKI (BWIKI)」注入 Liquid Glass 液态玻璃视觉。v2.4.8 黑幕自动展示开关（默认关闭）；角色页自带背景做壁纸；页脚移除、任务剧情/角色页表格默认展开特例；首页底部大区块默认折叠；评论区收起；折叠表格卡片；烤色PNG按钮自动滤镜。自带可拖拽控制面板。
 // @author       WorkBuddy
 // @match        https://wiki.biligame.com/ys/*
 // @match        https://wiki.biligame.com/ys
@@ -51,6 +51,7 @@
     hideapp: getCfg('hideapp', true), // 隐藏顶部下载横幅
     autofold: getCfg('autofold', true), // 自动折叠表格卡片、评论区、首页底部区块
     charbg:  getCfg('charbg', true), // 角色页使用自带背景做壁纸
+    heimu:   getCfg('heimu', false), // 自动展示黑幕（剧透遮罩）默认不开
     pos:     getCfg('pos', '')     // 悬浮球位置 "x,y"
   };
 
@@ -383,6 +384,22 @@ html.ys-lg-dark.ys-lg-charbg:not(.ys-lg-wallpaper) body::before {
   background-image:
     linear-gradient(rgba(9, 12, 24, .58), rgba(9, 12, 24, .58)),
     var(--yslg-char-bg) !important;
+}
+
+/* ---------- 黑幕自动展示 ----------
+   开启后 .heimu 剧透遮罩的文字常显白色，无需悬停 */
+html.ys-lg-heimu .heimu,
+html.ys-lg-heimu .heimu a,
+html.ys-lg-heimu a .heimu,
+html.ys-lg-heimu .heimu * {
+  color: #fff !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .35);
+}
+html.ys-lg-dark.ys-lg-heimu .heimu,
+html.ys-lg-dark.ys-lg-heimu .heimu a,
+html.ys-lg-dark.ys-lg-heimu a .heimu,
+html.ys-lg-dark.ys-lg-heimu .heimu * {
+  color: #f2f4fa !important;
 }
 
 /* ---------- 自定义顶栏：隐藏官方按钮，自建药丸玻璃顶栏 ----------
@@ -1665,6 +1682,7 @@ html.ys-lg-dark .lg-btn { background:rgba(255,255,255,.08); color:#e6e9f5; borde
         '<div class="lg-row"><span>隐藏下载横幅</span><div class="lg-switch ' + (state.hideapp?'on':'') + '" id="lg-hideapp"></div></div>' +
         '<div class="lg-row"><span>自动折叠表格/分区</span><div class="lg-switch ' + (state.autofold?'on':'') + '" id="lg-autofold"></div></div>' +
         '<div class="lg-row"><span>角色页自带背景</span><div class="lg-switch ' + (state.charbg?'on':'') + '" id="lg-charbg"></div></div>' +
+        '<div class="lg-row"><span>自动展示黑幕</span><div class="lg-switch ' + (state.heimu?'on':'') + '" id="lg-heimu"></div></div>' +
         '<div class="lg-row"><span>玻璃模糊</span><input type="range" id="lg-blur" min="0" max="28" value="' + state.blur + '"></div>' +
         '<div style="font-size:12px;margin-top:6px">主题配色</div><div id="lg-dots"></div>' +
         '<div class="lg-sep">自定义壁纸</div>' +
@@ -1804,6 +1822,12 @@ html.ys-lg-dark .lg-btn { background:rgba(255,255,255,.08); color:#e6e9f5; borde
     document.getElementById('lg-charbg').addEventListener('click', function () {
       state.charbg = !state.charbg; this.classList.toggle('on', state.charbg);
       setCfg('charbg', state.charbg); applyCharBg();
+    });
+    // 黑幕自动展示开关：开=剧透遮罩文字常显白色，关=恢复悬停显字
+    document.getElementById('lg-heimu').addEventListener('click', function () {
+      state.heimu = !state.heimu; this.classList.toggle('on', state.heimu);
+      setCfg('heimu', state.heimu);
+      document.documentElement.classList.toggle('ys-lg-heimu', state.heimu);
     });
     document.getElementById('lg-blur').addEventListener('input', function () {
       state.blur = parseInt(this.value, 10); setCfg('blur', state.blur); applyStyle();
@@ -2322,6 +2346,7 @@ html.ys-lg-dark .lg-btn { background:rgba(255,255,255,.08); color:#e6e9f5; borde
   captureCharBg();
   applyStyle();
   applyCharBg();
+  if (state.heimu) document.documentElement.classList.add('ys-lg-heimu');
   syncTopbar();
   foldWikiTables();
   foldH2Sections();
