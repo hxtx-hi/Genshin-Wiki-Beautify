@@ -536,7 +536,6 @@ html.ys-lg-dark .BOX-zt, html.ys-lg-dark .BOX-N, html.ys-lg-dark .BOX-title-2 {
 .resp-tabs-list,
 .sy-box-1, .sy-box-l,
 .top-news, .about-site-des,
-.footer-public,
 #catlinks, .catlinks {
   background: var(--lg-glass-bg) !important;
   border: 1px solid var(--lg-stroke-soft) !important;
@@ -606,25 +605,8 @@ html.ys-lg-dark .mobile-nav-menu .li-menu-1 > a { background: rgba(255,255,255,.
 /* 滚动时弹出的「App内打开」推广悬浮条 */
 .btn-open-app { display: none !important; }
 
-/* ---------- 页脚（bilibili游戏行弱化，融入玻璃风） ---------- */
-.footer-public { background: transparent !important; }
-.footer-public .footer-box {
-  background: rgba(255, 255, 255, .16) !important;
-  -webkit-backdrop-filter: blur(var(--lg-blur));
-  backdrop-filter: blur(var(--lg-blur));
-  border-top: 1px solid var(--lg-stroke-soft) !important;
-  border-left: none !important;
-  border-right: none !important;
-  border-bottom: none !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-}
-.footer-public a, .footer-public p { color: var(--lg-text-mute) !important; opacity: .8; }
-.footer-public .footer-logo,
-.footer-public .footer-logo-other,
-.footer-public .footer-culture-logo img {
-  filter: saturate(.5) brightness(1.12) opacity(.82);
-}
+/* ---------- 页脚（bilibili游戏行整行移除） ---------- */
+.footer-public { display: none !important; }
 
 /* ---------- 搜索框 / 按钮 ---------- */
 #searchInput, input[type="text"], input[type="search"] {
