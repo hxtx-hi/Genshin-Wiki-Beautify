@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         原神WIKI · Liquid Glass 现代化美化
 // @namespace    https://wiki.biligame.com/ys/
-// @version      2.4.3
-// @description  为「原神WIKI (BWIKI)」注入 Liquid Glass 液态玻璃视觉。v2.4 首页布局美化（导航宫格/祈愿卡/区块标题/徽章玻璃化）、H2 分区折叠卡、对话分支选择框美化；移除「App内打开」悬浮条。自带可拖拽控制面板。
+// @version      2.4.4
+// @description  为「原神WIKI (BWIKI)」注入 Liquid Glass 液态玻璃视觉。v2.4.4 全站补漏美化（首页宫格提亮/属性筛选玻璃化/WIKI大事记按钮/烤色PNG按钮自动滤镜/角色故事panel玻璃化）、评论区默认收起。自带可拖拽控制面板。
 // @author       WorkBuddy
 // @match        https://wiki.biligame.com/ys/*
 // @match        https://wiki.biligame.com/ys
@@ -1109,6 +1109,108 @@ html body .plotOptions.plotActive {
 }
 #mw-content-text [style*="ebccd1"] a { color: var(--lg-link) !important; }
 
+/* ---------- v2.4.4 全站补漏美化 ---------- */
+
+/* 首页导航宫格图标：原为深藏青 PNG 实底，加强提亮降饱和 */
+.图标-sy img {
+  filter: brightness(1.72) saturate(.55) contrast(.92);
+}
+
+/* 首页列表深色圆点图标（新手教程·新.png / 祈愿·新.png 等）：提亮融入玻璃 */
+#mw-content-text img[alt$="·新.png"] {
+  filter: brightness(1.6) saturate(.45);
+  border-radius: 50%;
+}
+
+/* 角色属性筛选宫格：外层容器原为深藏青渐变 rgb(38,48,68)→rgb(47,67,113)，玻璃化 */
+#mw-content-text .box-bg {
+  background: var(--lg-glass-bg) !important;
+  background-image: none !important;
+  border: 1px solid var(--lg-stroke-soft) !important;
+  border-radius: 14px !important;
+  box-shadow: var(--lg-inset) !important;
+  padding: 8px !important;
+}
+/* 宫格内的属性色块（火橙/水蓝等烤色渐变）：保留色相，只加柔边 */
+#mw-content-text .box-bg .home-box-tag {
+  border: 1px solid var(--lg-stroke) !important;
+  border-radius: 8px !important;
+  box-shadow: 0 2px 8px rgba(28,36,72,.12) !important;
+}
+
+/* WIKI大事记 / WIKI编辑FAQ：原为深藏青实底 rgb(59,71,93) 白字，玻璃药丸 */
+#mw-content-text .kan {
+  background: var(--lg-glass-bg) !important;
+  background-image: none !important;
+  border: 1px solid var(--lg-stroke-soft) !important;
+  border-radius: 999px !important;
+  color: var(--lg-text) !important;
+  padding: 3px 12px !important;
+  box-shadow: var(--lg-inset) !important;
+  white-space: nowrap !important;
+  display: inline-block !important;
+}
+#mw-content-text .kan a { color: var(--lg-text) !important; }
+
+/* 角色故事等 Bootstrap panel：薄荷绿标题条 rgb(217,237,247) + 白色体，玻璃化 */
+#mw-content-text .panel {
+  background: var(--lg-glass-bg) !important;
+  border: 1px solid var(--lg-stroke-soft) !important;
+  border-radius: 12px !important;
+  box-shadow: var(--lg-inset) !important;
+  overflow: hidden;
+}
+#mw-content-text .panel-heading {
+  background: linear-gradient(135deg, ${rgba(c1,0.14)}, ${rgba(c2,0.14)}) !important;
+  color: var(--lg-text) !important;
+  border: none !important;
+}
+#mw-content-text .panel-heading * { color: var(--lg-text) !important; }
+#mw-content-text .panel-body {
+  background: transparent !important;
+  border: none !important;
+  color: var(--lg-text) !important;
+}
+/* 展开/折叠小按钮：原为深青实底白字，主题渐变药丸 */
+#mw-content-text .mw-collapsible-toggle {
+  background: linear-gradient(135deg, var(--lg-c1), var(--lg-c2)) !important;
+  color: #fff !important;
+  border-radius: 999px !important;
+  padding: 2px 10px !important;
+  text-shadow: none !important;
+}
+#mw-content-text .mw-collapsible-toggle a,
+#mw-content-text .mw-collapsible-toggle * { color: #fff !important; }
+
+/* 提示框（.tishi 角色搭配推荐改版提示等）：内联 #e0edff 底 + 灰边，玻璃化 */
+#mw-content-text .tishi {
+  background: var(--lg-glass-bg) !important;
+  border: 1px solid var(--lg-stroke-soft) !important;
+  border-left: 3px solid var(--lg-c1) !important;
+  border-radius: 12px !important;
+  box-shadow: var(--lg-inset) !important;
+  color: var(--lg-text) !important;
+}
+#mw-content-text .tishi a { color: var(--lg-link) !important; }
+
+/* 评论区 paginator「查看更多」与回帖框玻璃化 */
+#flowthread .comment-paginator a,
+#flowthread .comment-paginator .comment-paginator-button {
+  background: var(--lg-glass-bg) !important;
+  border: 1px solid var(--lg-stroke-soft) !important;
+  border-radius: 999px !important;
+  color: var(--lg-text) !important;
+}
+#flowthread .comment-replybox {
+  background: var(--lg-glass-bg) !important;
+  border: 1px solid var(--lg-stroke-soft) !important;
+  border-radius: 14px !important;
+  box-shadow: var(--lg-inset) !important;
+}
+
+/* 评论区折叠卡片（foldComments）：与表格折叠卡同款 */
+.ys-lg-comment-fold { margin: 14px 0 10px !important; }
+
 /* ---------- 文章页：评论区玻璃化 ---------- */
 #flowthread .comment-container {
   background: var(--lg-glass-bg) !important;
@@ -1650,7 +1752,7 @@ html.ys-lg-dark .lg-btn { background:rgba(255,255,255,.08); color:#e6e9f5; borde
     document.getElementById('lg-autofold').addEventListener('click', function () {
       state.autofold = !state.autofold; this.classList.toggle('on', state.autofold);
       setCfg('autofold', state.autofold);
-      if (state.autofold) { foldWikiTables(); foldH2Sections(); setTimeout(function () { foldWikiTables(); foldH2Sections(); }, 300); }
+      if (state.autofold) { foldWikiTables(); foldH2Sections(); foldComments(); setTimeout(function () { foldWikiTables(); foldH2Sections(); foldComments(); }, 300); }
       else unfoldWikiTables();
     });
     document.getElementById('lg-blur').addEventListener('input', function () {
@@ -1871,6 +1973,7 @@ html.ys-lg-dark .lg-btn { background:rgba(255,255,255,.08); color:#e6e9f5; borde
         while (body.firstElementChild) {
           var inner = body.firstElementChild;
           inner.style.maxHeight = '';
+          if (inner.id === 'flowthread') delete inner.dataset.yslgComment;   // 允许重新折叠
           f.parentNode.insertBefore(inner, f);
         }
       }
@@ -1951,6 +2054,118 @@ html.ys-lg-dark .lg-btn { background:rgba(255,255,255,.08); color:#e6e9f5; borde
   }
 
   /* =========================================================================
+   * 3.10b 烤色 PNG 按钮自动玻璃化
+   *      首页/文章页大量按钮颜色烤在 PNG 里（往期活动、了解旅行者酒馆、
+   *      创建新页面、刷新页面、前往下载…）。用 canvas 取平均色判断：
+   *      米黄系 → 提亮降饱和（融入玻璃）；深藏青系 → 强提亮。
+   *      canvas 被跨域污染时按 alt/文件名关键词兜底分类。
+   * =======================================================================*/
+  function classifyAvgColor(img) {
+    try {
+      /* 高图（头像+按钮合成）只采样底部 35%，避免整图误判 */
+      var tall = img.naturalHeight > 60 && img.naturalWidth < 120;
+      var w = 36, h = 12;
+      var cv = document.createElement('canvas');
+      cv.width = w; cv.height = h;
+      var cx = cv.getContext('2d');
+      if (tall) cx.drawImage(img, 0, img.naturalHeight * 0.65, img.naturalWidth, img.naturalHeight * 0.35, 0, 0, w, h);
+      else cx.drawImage(img, 0, 0, w, h);
+      var d = cx.getImageData(0, 0, w, h).data;
+      var r = 0, g = 0, b = 0, n = 0;
+      for (var i = 0; i < d.length; i += 4) {
+        if (d[i + 3] < 200) continue;
+        r += d[i]; g += d[i + 1]; b += d[i + 2]; n++;
+      }
+      if (!n) return '';
+      r = Math.round(r / n); g = Math.round(g / n); b = Math.round(b / n);
+      if (r > 195 && g > 180 && r >= g && g >= b && r - b > 10) return 'beige';
+      if (r < 130 && b - r > 20) return 'dark';
+      if (r < 80 && g < 90 && b < 130) return 'dark';
+      return '';
+    } catch (e) { return ''; }   // 跨域画布污染 → 走关键词兜底
+  }
+  function tintBakedButtons() {
+    document.querySelectorAll('#mw-content-text img').forEach(function (img) {
+      if (img.dataset.yslgBtn || !img.src) return;
+      var r = img.getBoundingClientRect();
+      if (r.width < 20 || r.width > 340 || r.height < 18 || r.height > 140) return;
+      var alt = img.alt || '';
+      var src = (img.getAttribute('src') || '').split('/').pop();
+      var key = alt || src;
+      /* 头像类大图（人物立绘/头像）不处理，避免误伤 */
+      if (/头像|立绘|\d星\.png/.test(key) && r.height > 60) return;
+      var cls = classifyAvgColor(img);
+      if (!cls) {
+        /* 关键词兜底：按已知的烤色按钮命名归类 */
+        if (/往期活动|往期祈愿|常住|下载|Union|Group/.test(key)) cls = 'beige';
+        else if (/酒馆|创建新页面|刷新页面|关注|大事记|FAQ|加入/.test(key)) cls = 'dark';
+      }
+      if (!cls) return;
+      img.dataset.yslgBtn = cls;
+      if (cls === 'beige') {
+        img.style.filter = 'brightness(1.42) saturate(.45) contrast(.92)';
+        img.style.borderRadius = '999px';
+      } else {
+        img.style.filter = 'brightness(1.78) saturate(.48) contrast(.9)';
+        img.style.borderRadius = '10px';
+      }
+    });
+  }
+
+  /* =========================================================================
+   * 3.10c 评论区默认收起
+   *      把 #flowthread 整个包进折叠卡片，标题显示评论楼层数，
+   *      点击展开/收起（与表格折叠卡同款动画）。
+   * =======================================================================*/
+  function foldComments() {
+    if (!state.autofold) return;
+    var ft = document.getElementById('flowthread');
+    if (!ft || ft.closest('.ys-lg-fold') || ft.dataset.yslgComment) return;
+    ft.dataset.yslgComment = '1';
+    var count = ft.querySelectorAll('.comment-thread').length;
+
+    var fold = document.createElement('div');
+    fold.className = 'ys-lg-fold ys-lg-comment-fold';
+    var head = document.createElement('div');
+    head.className = 'ys-lg-fold-head';
+    var title = document.createElement('span');
+    title.className = 'ys-lg-fold-title';
+    title.textContent = '评论区';
+    var meta = document.createElement('span');
+    meta.className = 'ys-lg-fold-meta';
+    meta.textContent = count ? count + ' 条 · 点击展开' : '点击展开';
+    var arrow = document.createElement('span');
+    arrow.className = 'ys-lg-fold-arrow';
+    head.appendChild(title); head.appendChild(meta); head.appendChild(arrow);
+    var body = document.createElement('div');
+    body.className = 'ys-lg-fold-body';
+
+    ft.parentNode.insertBefore(fold, ft);
+    body.appendChild(ft);
+    fold.appendChild(head);
+    fold.appendChild(body);
+    head.addEventListener('click', function () {
+      var open = fold.classList.contains('ys-lg-open');
+      if (open) {
+        body.style.maxHeight = body.scrollHeight + 'px';
+        requestAnimationFrame(function () {
+          fold.classList.remove('ys-lg-open');
+          body.style.maxHeight = '0px';
+        });
+      } else {
+        fold.classList.add('ys-lg-open');
+        body.style.maxHeight = body.scrollHeight + 'px';
+        body.addEventListener('transitionend', function te(e) {
+          if (e.propertyName === 'max-height' && fold.classList.contains('ys-lg-open')) {
+            body.style.maxHeight = 'none';
+            body.removeEventListener('transitionend', te);
+          }
+        });
+      }
+    });
+  }
+
+  /* =========================================================================
    * 3.10 首页小徽章玻璃化（机制/攻略/新手/视频/专题/活动）
    *      徽章是内联 background-color 的 span：读出原色，
    *      转成 16% 半透明着色 + 同色系深色文字，明暗两版都可读。
@@ -1990,13 +2205,16 @@ html.ys-lg-dark .lg-btn { background:rgba(255,255,255,.08); color:#e6e9f5; borde
   syncTopbar();
   foldWikiTables();
   foldH2Sections();
+  foldComments();
   tintHomeBadges();
-  setTimeout(function () { foldWikiTables(); foldH2Sections(); tintHomeBadges(); }, 800);   // 字体/图片加载后补一遍
-  /* 首页底部区块懒加载：滚动时节流补染徽章 */
+  tintBakedButtons();
+  setTimeout(function () { foldWikiTables(); foldH2Sections(); foldComments(); tintHomeBadges(); tintBakedButtons(); }, 800);   // 字体/图片加载后补一遍
+  setTimeout(function () { tintBakedButtons(); foldComments(); }, 2200);   // 图片加载完成后再补一遍
+  /* 首页底部区块懒加载：滚动时节流补染徽章与烤色按钮 */
   var tintTimer = null;
   window.addEventListener('scroll', function () {
     if (tintTimer) return;
-    tintTimer = setTimeout(function () { tintTimer = null; tintHomeBadges(); }, 300);
+    tintTimer = setTimeout(function () { tintTimer = null; tintHomeBadges(); tintBakedButtons(); foldComments(); }, 300);
   }, { passive: true });
   if (document.body) injectPanel();
   else document.addEventListener('DOMContentLoaded', injectPanel);
