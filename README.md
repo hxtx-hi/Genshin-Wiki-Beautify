@@ -29,7 +29,7 @@
 
 1. 打开 Edge，访问 [Edge 扩展商店 — Tampermonkey](https://microsoftedge.microsoft.com/addons/detail/tampermonkey/iikmkjmpaadaobahmlepeloendndfphd)，点击「获取」安装扩展
 2. 安装完成后，确认浏览器右上角出现 Tampermonkey 图标且已启用
-3. 点击 [立即安装脚本](https://raw.githubusercontent.com/hxtx-hi/Genshin-Wiki-Beautify/main/genshin-wiki-liquid-glass.user.js)
+3. 点击 [立即安装脚本](https://hxtx-hi.github.io/Genshin-Wiki-Beautify/genshin-wiki-liquid-glass.user.js)
 4. Tampermonkey 会自动弹出安装确认页面，点击「安装」
 5. 打开 [wiki.biligame.com/ys](https://wiki.biligame.com/ys/)，页面右下角出现 `[+]` 悬浮球即为安装成功
 
@@ -44,7 +44,7 @@
 4. 打开页面右上角的「开发者模式」开关
 5. 将下载好的 `.crx` 文件直接拖拽到 Chrome 扩展管理页面中
 6. 弹出确认对话框，点击「添加扩展程序」完成安装
-7. 点击 [立即安装脚本](https://raw.githubusercontent.com/hxtx-hi/Genshin-Wiki-Beautify/main/genshin-wiki-liquid-glass.user.js)
+7. 点击 [立即安装脚本](https://hxtx-hi.github.io/Genshin-Wiki-Beautify/genshin-wiki-liquid-glass.user.js)
 8. Tampermonkey 会自动弹出安装确认页面，点击「安装」
 9. 打开 [wiki.biligame.com/ys](https://wiki.biligame.com/ys/)，页面右下角出现 `[+]` 悬浮球即为安装成功
 
@@ -52,7 +52,7 @@
 
 Via 浏览器原生支持油猴脚本，无需额外安装扩展。
 
-1. 在 Via 浏览器中点击 [立即安装脚本](https://raw.githubusercontent.com/hxtx-hi/Genshin-Wiki-Beautify/main/genshin-wiki-liquid-glass.user.js)
+1. 在 Via 浏览器中点击 [立即安装脚本](https://hxtx-hi.github.io/Genshin-Wiki-Beautify/genshin-wiki-liquid-glass.user.js)
 2. Via 会自动识别为油猴脚本，弹出安装提示
 3. 点击「确定」，脚本即刻生效
 4. 打开 [wiki.biligame.com/ys](https://wiki.biligame.com/ys/)，页面右下角出现 `[+]` 悬浮球即为安装成功
