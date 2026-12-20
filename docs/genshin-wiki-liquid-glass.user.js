@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         原神WIKI · Liquid Glass 现代化美化
 // @namespace    https://wiki.biligame.com/ys/
-// @version      2.4.2
-// @description  为「原神WIKI (BWIKI)」注入 Liquid Glass 液态玻璃视觉。v2.4 H2 分区折叠卡/H3H4 玻璃化/立绘选项卡；v2.4.1 任务剧情对话分支选择框（plotBox/plotOptions）玻璃化——深灰藏青实底选项条改为主题渐变玻璃。自带可拖拽控制面板。
+// @version      2.4.3
+// @description  为「原神WIKI (BWIKI)」注入 Liquid Glass 液态玻璃视觉。v2.4 首页布局美化（导航宫格/祈愿卡/区块标题/徽章玻璃化）、H2 分区折叠卡、对话分支选择框美化；移除「App内打开」悬浮条。自带可拖拽控制面板。
 // @author       WorkBuddy
 // @match        https://wiki.biligame.com/ys/*
 // @match        https://wiki.biligame.com/ys
@@ -394,7 +394,7 @@ html.ys-lg-custombar #biliGameHeader { display: none !important; }
 }
 #yslg-topbar .yslg-badge.show { display: block; }
 /* 固定顶栏占位，避免遮挡正文 */
-html.ys-lg-custombar body { padding-top: 60px !important; }
+html.ys-lg-custombar body { padding-top: 46px !important; }
 html.ys-lg-custombar #content.mw-body { margin-top: 8px !important; }
 
 /* ---------- 展开式搜索栏：点击搜索键从左侧非线性推开，盖住标题 ---------- */
@@ -603,6 +603,8 @@ html.ys-lg-dark .mobile-nav-menu .li-menu-1 > a { background: rgba(255,255,255,.
 
 /* ---------- 顶部公告：按用户要求整块删除 ---------- */
 .top-tg { display: none !important; }
+/* 滚动时弹出的「App内打开」推广悬浮条 */
+.btn-open-app { display: none !important; }
 
 /* ---------- 页脚 ---------- */
 .footer-public { background: transparent !important; }
@@ -808,6 +810,106 @@ html.ys-lg-dark .bili-mini-content-wp .btn_other[data-v-41f05b92] {
 }
 #firstHeadingTools .serve-msg p *,
 #firstHeadingTools .pc-serve-msg p * { color: var(--lg-text-mute) !important; }
+
+/* ---------- 首页布局美化 ----------
+   首页是定制模板（sy-* / 图标-sy / BOX-N），逐块玻璃化。 */
+
+/* 导航宫格（角色图鉴/武器图鉴…）：格子图标原为深藏青 PNG 实底，
+   提亮降饱和融入玻璃卡，文字统一主题色 */
+.图标-sy {
+  background: var(--lg-glass-bg) !important;
+  border: 1px solid var(--lg-stroke-soft) !important;
+  border-radius: 14px !important;
+  box-shadow: var(--lg-inset) !important;
+  padding: 5px 2px 7px !important;
+  transition: transform .15s ease, border-color .15s ease;
+}
+.图标-sy:hover { transform: translateY(-2px); }
+.图标-sy img {
+  border-radius: 11px !important;
+  filter: brightness(1.55) saturate(.72) contrast(.9);
+  opacity: .95;
+}
+.图标-sy a { color: var(--lg-text) !important; font-weight: 600; }
+.图标-sy a:hover { color: var(--lg-link) !important; }
+
+/* 本期Up / 祈愿 / 提瓦特时间管理 等白卡：统一玻璃卡 */
+.sy-box-l {
+  background: var(--lg-glass-bg) !important;
+  border: 1px solid var(--lg-stroke-soft) !important;
+  border-radius: 14px !important;
+  box-shadow: var(--lg-inset) !important;
+}
+.sy-box-l > div { background: transparent !important; }
+.sy-box-l div[style*="background"],
+.sy-box-l div[style*="border"] {
+  background: transparent !important;
+  border-color: var(--lg-stroke-soft) !important;
+  border-radius: 10px !important;
+}
+
+/* 攻略/推荐等 BOX-N 卡（内联 tan 边框 #AF9D7D） */
+.sy-box-1 {
+  background: var(--lg-glass-bg) !important;
+  border: 1px solid var(--lg-stroke-soft) !important;
+  border-radius: 14px !important;
+  box-shadow: var(--lg-inset) !important;
+}
+
+/* 区块标题（当期活动/攻略/更新日志/本期Up…）：主题渐变玻璃横幅
+   注意标题常在 .sy-box-l 内部，会被 .sy-box-l > div 的透明背景压掉，
+   因此带上 .sy-box-l 上下文提高优先级 */
+.sy-title-1, .sy-box-l > .sy-title-1,
+.sy-title-2, .sy-box-l > .sy-title-2,
+.sy-title-3, .sy-box-l > .sy-title-3,
+.sy-title-4, .sy-box-l > .sy-title-4 {
+  background: linear-gradient(135deg, ${rgba(c1,0.14)}, ${rgba(c2,0.14)}) !important;
+  background-image: linear-gradient(135deg, ${rgba(c1,0.14)}, ${rgba(c2,0.14)}) !important;
+  color: var(--lg-text) !important;
+  border: 1px solid var(--lg-stroke-soft) !important;
+  border-radius: 12px !important;
+  box-shadow: var(--lg-inset) !important;
+  padding: 8px 14px !important;
+  font-weight: 700 !important;
+}
+.sy-title-1 a, .sy-box-l > .sy-title-1 a,
+.sy-title-2 a, .sy-box-l > .sy-title-2 a,
+.sy-title-3 a, .sy-box-l > .sy-title-3 a,
+.sy-title-4 a, .sy-box-l > .sy-title-4 a { color: var(--lg-text) !important; }
+
+/* 区块标题（新手必看/机制/探索/其他…BOX-title-2）：主题渐变玻璃横幅，
+   原为蓝色文字 + tan 色 rgb(175,157,125) 下边框 */
+.BOX-title-2, .sy-box-1 > .BOX-title-2, .sy-box-l > .BOX-title-2 {
+  background: linear-gradient(135deg, ${rgba(c1,0.14)}, ${rgba(c2,0.14)}) !important;
+  background-image: linear-gradient(135deg, ${rgba(c1,0.14)}, ${rgba(c2,0.14)}) !important;
+  border: 1px solid var(--lg-stroke-soft) !important;
+  border-bottom: 1px solid var(--lg-stroke-soft) !important;
+  border-radius: 12px !important;
+  box-shadow: var(--lg-inset) !important;
+  padding: 8px 14px !important;
+}
+.BOX-title-2 a, .BOX-title-2 * { color: var(--lg-text) !important; }
+
+/* 往期祈愿按钮：米色底是烤在 PNG 里的（往期祈愿图标.png），
+   强滤镜提亮大幅降饱和 + 圆角，融入玻璃主题 */
+img[alt="往期祈愿图标.png"] {
+  border-radius: 999px !important;
+  filter: brightness(1.42) saturate(.45) contrast(.9);
+  opacity: .96;
+}
+
+/* 往期祈愿按钮（wiki-menu 按钮组件） */
+.wiki-menu-li-3 {
+  background: linear-gradient(135deg, ${rgba(c1,0.12)}, ${rgba(c2,0.12)}) !important;
+  background-image: linear-gradient(135deg, ${rgba(c1,0.12)}, ${rgba(c2,0.12)}) !important;
+  border: 1px solid var(--lg-stroke-soft) !important;
+  border-radius: 999px !important;
+  color: var(--lg-text) !important;
+  margin: 8px auto !important;
+}
+.wiki-menu-li-3 a,
+.wiki-menu-li-3 * { color: var(--lg-text) !important; }
+
 
 /* ---------- 文章页：米黄色残留清理 ----------
    H2 分区横幅原为棕 rgb(217,209,200) + 背景图；改成主题渐变玻璃横幅。 */
@@ -1849,13 +1951,53 @@ html.ys-lg-dark .lg-btn { background:rgba(255,255,255,.08); color:#e6e9f5; borde
   }
 
   /* =========================================================================
+   * 3.10 首页小徽章玻璃化（机制/攻略/新手/视频/专题/活动）
+   *      徽章是内联 background-color 的 span：读出原色，
+   *      转成 16% 半透明着色 + 同色系深色文字，明暗两版都可读。
+   * =======================================================================*/
+  function tintHomeBadges() {
+    document.querySelectorAll('span[style*="background-color"]').forEach(function (s) {
+      if (s.dataset.yslgTint) return;
+      var stl = s.getAttribute('style') || '';
+      /* 只处理站点模板的 36x22 小徽章，正文里的彩色 span 不动 */
+      if (stl.indexOf('width:36px') === -1 && stl.indexOf('height:22px') === -1) return;
+      var m = stl.match(/background-color:\s*(#[0-9a-fA-F]{3,6}|rgb\([^)]+\))/);
+      if (!m) return;
+      var r, g, b;
+      var v = m[1];
+      if (v[0] === '#') {
+        var h = v.slice(1);
+        if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+        r = parseInt(h.slice(0, 2), 16); g = parseInt(h.slice(2, 4), 16); b = parseInt(h.slice(4, 6), 16);
+      } else {
+        var p = v.match(/\d+/g);
+        r = +p[0]; g = +p[1]; b = +p[2];
+      }
+      s.dataset.yslgTint = '1';
+      s.style.background = 'rgba(' + r + ',' + g + ',' + b + ',0.16)';
+      /* 文字用同色系加深版，浅色底上清晰可读 */
+      s.style.color = 'rgb(' + Math.round(r * 0.62) + ',' + Math.round(g * 0.62) + ',' + Math.round(b * 0.62) + ')';
+      s.style.borderRadius = '7px';
+      s.style.border = '1px solid rgba(' + r + ',' + g + ',' + b + ',0.32)';
+      s.style.boxSizing = 'border-box';
+    });
+  }
+
+  /* =========================================================================
    * 4. 启动
    * =======================================================================*/
   applyStyle();
   syncTopbar();
   foldWikiTables();
   foldH2Sections();
-  setTimeout(function () { foldWikiTables(); foldH2Sections(); }, 800);   // 字体/图片加载后补一遍
+  tintHomeBadges();
+  setTimeout(function () { foldWikiTables(); foldH2Sections(); tintHomeBadges(); }, 800);   // 字体/图片加载后补一遍
+  /* 首页底部区块懒加载：滚动时节流补染徽章 */
+  var tintTimer = null;
+  window.addEventListener('scroll', function () {
+    if (tintTimer) return;
+    tintTimer = setTimeout(function () { tintTimer = null; tintHomeBadges(); }, 300);
+  }, { passive: true });
   if (document.body) injectPanel();
   else document.addEventListener('DOMContentLoaded', injectPanel);
 })();
