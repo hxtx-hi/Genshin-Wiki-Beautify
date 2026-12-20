@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         原神WIKI · Liquid Glass 现代化美化
 // @namespace    https://wiki.biligame.com/ys/
-// @version      2.4.5
-// @description  为「原神WIKI (BWIKI)」注入 Liquid Glass 液态玻璃视觉。v2.4.5 首页底部「关于本WIKI」「旅行者酒馆」等大区块默认折叠；评论区收起；折叠表格卡片；烤色PNG按钮自动滤镜。自带可拖拽控制面板。
+// @version      2.4.6
+// @description  为「原神WIKI (BWIKI)」注入 Liquid Glass 液态玻璃视觉。v2.4.6 页脚弱化融入玻璃风、任务剧情/角色页表格默认展开特例；首页底部大区块默认折叠；评论区收起；折叠表格卡片；烤色PNG按钮自动滤镜。自带可拖拽控制面板。
 // @author       WorkBuddy
 // @match        https://wiki.biligame.com/ys/*
 // @match        https://wiki.biligame.com/ys
@@ -606,16 +606,25 @@ html.ys-lg-dark .mobile-nav-menu .li-menu-1 > a { background: rgba(255,255,255,.
 /* 滚动时弹出的「App内打开」推广悬浮条 */
 .btn-open-app { display: none !important; }
 
-/* ---------- 页脚 ---------- */
+/* ---------- 页脚（bilibili游戏行弱化，融入玻璃风） ---------- */
 .footer-public { background: transparent !important; }
 .footer-public .footer-box {
-  background: var(--lg-glass-bg) !important;
+  background: rgba(255, 255, 255, .16) !important;
   -webkit-backdrop-filter: blur(var(--lg-blur));
   backdrop-filter: blur(var(--lg-blur));
-  border: 1px solid var(--lg-stroke-soft) !important;
-  border-radius: var(--lg-radius) var(--lg-radius) 0 0 !important;
+  border-top: 1px solid var(--lg-stroke-soft) !important;
+  border-left: none !important;
+  border-right: none !important;
+  border-bottom: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
 }
-.footer-public a, .footer-public p { color: var(--lg-text-mute) !important; }
+.footer-public a, .footer-public p { color: var(--lg-text-mute) !important; opacity: .8; }
+.footer-public .footer-logo,
+.footer-public .footer-logo-other,
+.footer-public .footer-culture-logo img {
+  filter: saturate(.5) brightness(1.12) opacity(.82);
+}
 
 /* ---------- 搜索框 / 按钮 ---------- */
 #searchInput, input[type="text"], input[type="search"] {
@@ -1865,6 +1874,8 @@ html.ys-lg-dark .lg-btn { background:rgba(255,255,255,.08); color:#e6e9f5; borde
    * =======================================================================*/
   function foldWikiTables() {
     if (!state.autofold) return;
+    /* 角色页（含立绘 resp-tabs 选项卡）特例：表格默认展开 */
+    var isCharPage = !!document.querySelector('.resp-tabs');
     document.querySelectorAll('#mw-content-text table.wikitable, #mw-content-text .map-dh').forEach(function (t) {
       if (t.closest('.ys-lg-fold')) {   // 已折叠过（二次运行）：只需补标宽表滑动
         if (t.tagName === 'TABLE' && t.offsetWidth > t.parentElement.clientWidth + 8) {
@@ -1931,10 +1942,10 @@ html.ys-lg-dark .lg-btn { background:rgba(255,255,255,.08); color:#e6e9f5; borde
       var rows = isTable ? t.querySelectorAll('tr').length : 0;
       meta.textContent = isTable ? rows + ' 行 · ' + (row0 ? row0.children.length : 0) + ' 列' : '导航';
 
-      /* 默认状态：导航盒 / 宽表 / 超过 6 行的表收起，小表保持展开 */
+      /* 默认状态：导航盒收起；表格——角色页一律展开，其他页宽表/超6行收起 */
       var wide = isTable && t.offsetWidth > (t.parentElement ? t.parentElement.clientWidth : 0) + 8;
       if (wide) t.classList.add('ys-lg-scroll');
-      var collapsed = !isTable || wide || rows > 6;
+      var collapsed = !isTable || (!isCharPage && (wide || rows > 6));
       if (!collapsed) fold.classList.add('ys-lg-open');
 
       t.parentNode.insertBefore(fold, t);
@@ -2004,6 +2015,9 @@ html.ys-lg-dark .lg-btn { background:rgba(255,255,255,.08); color:#e6e9f5; borde
         el = el.nextElementSibling;
       }
       if (!nodes.length) return;
+      /* 特例：任务剧情等剧情分区默认展开（只建卡不收起） */
+      var secName = h2.textContent.trim();
+      var keepOpen = /任务剧情/.test(secName);
       h2.dataset.yslgH2 = '1';
 
       var fold = document.createElement('div');
@@ -2031,7 +2045,11 @@ html.ys-lg-dark .lg-btn { background:rgba(255,255,255,.08); color:#e6e9f5; borde
       nodes.forEach(function (n) { body.appendChild(n); });
       fold.appendChild(head);
       fold.appendChild(body);
-      /* 默认收起；点击展开/收起（与表格卡同款动画） */
+      /* 默认收起（keepOpen 特例除外）；点击展开/收起（与表格卡同款动画） */
+      if (keepOpen) {
+        fold.classList.add('ys-lg-open');
+        body.style.maxHeight = 'none';
+      }
       head.addEventListener('click', function () {
         var open = fold.classList.contains('ys-lg-open');
         if (open) {
