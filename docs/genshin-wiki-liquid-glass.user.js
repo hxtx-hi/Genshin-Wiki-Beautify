@@ -671,6 +671,16 @@ html.ys-lg-dark .mw-nav-menu .mw-menu-title,
 html.ys-lg-dark .mw-nav-menu .mw-li-menu-1 {
   border-bottom-color: rgba(255, 255, 255, .08) !important;
 }
+/* 暗色下点开带子菜单的选项：站点默认给 .active 项和二三级菜单容器刷浅灰白底
+   (rgb(242,244,246))，浅色文字落上去完全看不见。这里按真实类名强制深色玻璃底。 */
+html.ys-lg-dark .mw-nav-menu li.active,
+html.ys-lg-dark .mw-nav-menu .mw-li-menu-1.active,
+html.ys-lg-dark .mw-nav-menu .mw-li-menu-2.active,
+html.ys-lg-dark .mw-nav-menu .mw-ul-menu-2,
+html.ys-lg-dark .mw-nav-menu .mw-ul-menu-3,
+html.ys-lg-dark .mw-nav-menu .wiki-menu-ul-2 {
+  background: rgba(24, 30, 52, .92) !important;
+}
 /* 侧栏「原神WIKI」logo 在暗色下保持原样，不做反色/滤镜 */
 html.ys-lg-dark .mw-nav-menu .nav-logo img,
 html.ys-lg-dark .mw-nav-menu .nav-logo svg {
