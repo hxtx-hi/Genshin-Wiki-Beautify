@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         原神WIKI · Liquid Glass 现代化美化
 // @namespace    https://wiki.biligame.com/ys/
-// @version      2.4.6
-// @description  为「原神WIKI (BWIKI)」注入 Liquid Glass 液态玻璃视觉。v2.4.6 页脚弱化融入玻璃风、任务剧情/角色页表格默认展开特例；首页底部大区块默认折叠；评论区收起；折叠表格卡片；烤色PNG按钮自动滤镜。自带可拖拽控制面板。
+// @version      2.4.7
+// @description  为「原神WIKI (BWIKI)」注入 Liquid Glass 液态玻璃视觉。v2.4.7 角色页使用自带背景做壁纸（面板开关默认开启）；页脚移除、任务剧情/角色页表格默认展开特例；首页底部大区块默认折叠；评论区收起；折叠表格卡片；烤色PNG按钮自动滤镜。自带可拖拽控制面板。
 // @author       WorkBuddy
 // @match        https://wiki.biligame.com/ys/*
 // @match        https://wiki.biligame.com/ys
@@ -50,6 +50,7 @@
     fab:     getCfg('fab', true),  // 悬浮球是否显示
     hideapp: getCfg('hideapp', true), // 隐藏顶部下载横幅
     autofold: getCfg('autofold', true), // 自动折叠表格卡片、评论区、首页底部区块
+    charbg:  getCfg('charbg', true), // 角色页使用自带背景做壁纸
     pos:     getCfg('pos', '')     // 悬浮球位置 "x,y"
   };
 
@@ -136,6 +137,39 @@
   var _wallUrl = null;
   var wallActive = false; // 运行时：当前是否显示自定义壁纸
   var WALL_STYLE_ID = 'ys-lg-wallpaper-style';
+
+  /* =========================================================================
+   * 0.6 角色页自带背景做壁纸
+   *     原站给角色/武器等页面在 body 上铺了主题背景图，默认渐变规则
+   *     （html body{background-image:none}）会把它压掉。这里在注入主样式
+     *     之前先捕获原背景 URL，开关开启且为角色页时用 ::before 层挂回：
+     *     固定封面 + 明暗蒙版，保证玻璃卡可读性。
+   * =======================================================================*/
+  var charBgUrl = '';      // 原站 body 背景图 URL（注入前捕获）
+  var isCharPage = false;  // 是否角色页（含立绘 resp-tabs）
+  function captureCharBg() {
+    try {
+      var cs = getComputedStyle(document.body);
+      var bi = cs.backgroundImage || '';
+      /* 只认「单层图片」主题背景：带渐变（如首页暗色遮罩+纹理）的排除 */
+      if (!bi || bi.indexOf('gradient') !== -1 || bi.indexOf(',') !== -1) return;
+      /* 纹理平铺（repeat）与非固定（scroll）也排除，只收 no-repeat+cover+fixed 的大图 */
+      if ((cs.backgroundRepeat || '').indexOf('no-repeat') === -1) return;
+      if ((cs.backgroundAttachment || '').indexOf('fixed') === -1) return;
+      var m = bi.match(/url\(["']?(https?:\/\/[^"')]+)["']?\)/);
+      if (m) charBgUrl = m[1];
+      if (document.querySelector('.resp-tabs')) isCharPage = true;
+    } catch (e) {}
+  }
+  function applyCharBg() {
+    var on = state.charbg && isCharPage && charBgUrl;
+    if (on) {
+      document.documentElement.style.setProperty('--yslg-char-bg', 'url("' + charBgUrl + '")');
+      document.documentElement.classList.add('ys-lg-charbg');
+    } else {
+      document.documentElement.classList.remove('ys-lg-charbg');
+    }
+  }
 
   // 壁纸显隐所需的背景透明规则独立注入，确保即使关闭美化也能显示壁纸
   function ensureWallStyle() {
@@ -332,6 +366,24 @@ html.ys-lg-dark body::before {
 html.ys-lg-wallpaper body::before { background: none !important; }
 html.ys-lg-wallpaper body,
 html.ys-lg-wallpaper { background-color: transparent !important; }
+
+/* ---------- 角色页自带背景做壁纸 ----------
+   原站 body 主题图经捕获后挂回 ::before 固定封面层，
+   叠加明暗蒙版保证玻璃卡可读；自定义壁纸激活时不参与。 */
+html.ys-lg-charbg:not(.ys-lg-wallpaper) body::before {
+  background-image:
+    linear-gradient(rgba(242, 245, 251, .46), rgba(242, 245, 251, .46)),
+    var(--yslg-char-bg) !important;
+  background-size: auto, cover !important;
+  background-position: center top !important;
+  background-attachment: scroll, fixed !important;
+  background-repeat: no-repeat !important;
+}
+html.ys-lg-dark.ys-lg-charbg:not(.ys-lg-wallpaper) body::before {
+  background-image:
+    linear-gradient(rgba(9, 12, 24, .58), rgba(9, 12, 24, .58)),
+    var(--yslg-char-bg) !important;
+}
 
 /* ---------- 自定义顶栏：隐藏官方按钮，自建药丸玻璃顶栏 ----------
    顺序：菜单（最左）、搜索、页标题、通知（最右）。
@@ -1612,6 +1664,7 @@ html.ys-lg-dark .lg-btn { background:rgba(255,255,255,.08); color:#e6e9f5; borde
         '<div class="lg-row"><span>深色模式</span><div class="lg-switch ' + (state.dark?'on':'') + '" id="lg-dark"></div></div>' +
         '<div class="lg-row"><span>隐藏下载横幅</span><div class="lg-switch ' + (state.hideapp?'on':'') + '" id="lg-hideapp"></div></div>' +
         '<div class="lg-row"><span>自动折叠表格/分区</span><div class="lg-switch ' + (state.autofold?'on':'') + '" id="lg-autofold"></div></div>' +
+        '<div class="lg-row"><span>角色页自带背景</span><div class="lg-switch ' + (state.charbg?'on':'') + '" id="lg-charbg"></div></div>' +
         '<div class="lg-row"><span>玻璃模糊</span><input type="range" id="lg-blur" min="0" max="28" value="' + state.blur + '"></div>' +
         '<div style="font-size:12px;margin-top:6px">主题配色</div><div id="lg-dots"></div>' +
         '<div class="lg-sep">自定义壁纸</div>' +
@@ -1746,6 +1799,11 @@ html.ys-lg-dark .lg-btn { background:rgba(255,255,255,.08); color:#e6e9f5; borde
       setCfg('autofold', state.autofold);
       if (state.autofold) { foldWikiTables(); foldH2Sections(); foldComments(); foldHomeSections(); setTimeout(function () { foldWikiTables(); foldH2Sections(); foldComments(); foldHomeSections(); }, 300); }
       else unfoldWikiTables();
+    });
+    // 角色页自带背景开关：开=角色页挂回原站主题背景，关=恢复默认渐变
+    document.getElementById('lg-charbg').addEventListener('click', function () {
+      state.charbg = !state.charbg; this.classList.toggle('on', state.charbg);
+      setCfg('charbg', state.charbg); applyCharBg();
     });
     document.getElementById('lg-blur').addEventListener('input', function () {
       state.blur = parseInt(this.value, 10); setCfg('blur', state.blur); applyStyle();
@@ -2260,7 +2318,10 @@ html.ys-lg-dark .lg-btn { background:rgba(255,255,255,.08); color:#e6e9f5; borde
   /* =========================================================================
    * 4. 启动
    * =======================================================================*/
+  /* 角色页自带背景：必须在 applyStyle 之前捕获原站 body 背景图 */
+  captureCharBg();
   applyStyle();
+  applyCharBg();
   syncTopbar();
   foldWikiTables();
   foldH2Sections();
