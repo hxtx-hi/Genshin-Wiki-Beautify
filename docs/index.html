@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Genshin Wiki Beautify — 原神WIKI 美化脚本</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+:root{
+  --accent:#6366f1;--accent2:#8b5cf6;--accent3:#a78bfa;
+  --cyan:#22d3ee;--glow:rgba(99,102,241,.12);
+  --radius:16px;
+}
+
+[data-theme="light"]{
+  --bg:#f0fdf4;--bg2:#ecfdf5;
+  --surface:rgba(255,255,255,.75);--surface-solid:#ffffff;
+  --border:#d1fae5;--border2:#a7f3d0;
+  --text:#064e3b;--text2:#4b5563;--text3:#9ca3af;
+  --shadow:0 1px 3px rgba(0,0,0,.06);
+  --shadow-lg:0 10px 30px rgba(0,0,0,.07);
+  --toggle-bg:#e2e8f0;--toggle-icon:#f59e0b;
+  --glass-border:rgba(99,102,241,.18);
+  --glass-bg:rgba(255,255,255,.65);
+  --hero-grad:linear-gradient(135deg,#6366f1,#22d3ee,#8b5cf6);
+  --tag-bg:rgba(99,102,241,.1);--tag-color:#8b5cf6;
+  --warn-bg:rgba(245,158,11,.08);--warn-border:#f59e0b;--warn-text:#92400e;
+  --warn-text2:#78350f;
+  --footer-color:#9ca3af;
+  --step-bg:rgba(99,102,241,.06);
+  --step-border:rgba(99,102,241,.2);
+  --code-bg:rgba(99,102,241,.08);--code-color:#8b5cf6;
+}
+
+[data-theme="dark"]{
+  --bg:#0a0f0d;--bg2:#0d1412;
+  --surface:rgba(19,31,26,.7);--surface-solid:#131f1a;
+  --border:#1e3a2f;--border2:#2d5a47;
+  --text:#d1fae5;--text2:#88a89a;--text3:#5a7a6c;
+  --shadow:0 1px 3px rgba(0,0,0,.3);
+  --shadow-lg:0 10px 30px rgba(0,0,0,.4);
+  --toggle-bg:#1e3a2f;--toggle-icon:#818cf8;
+  --glass-border:rgba(99,102,241,.15);
+  --glass-bg:rgba(99,102,241,.06);
+  --hero-grad:linear-gradient(135deg,#a78bfa,#22d3ee,#6366f1);
+  --tag-bg:rgba(99,102,241,.12);--tag-color:#a78bfa;
+  --warn-bg:rgba(245,158,11,.08);--warn-border:#b45309;--warn-text:#fbbf24;
+  --warn-text2:#fcd34d;
+  --footer-color:#3f4f46;
+  --step-bg:rgba(99,102,241,.04);
+  --step-border:rgba(99,102,241,.15);
+  --code-bg:rgba(99,102,241,.1);--code-color:#a78bfa;
+}
+
+html{scroll-behavior:smooth}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  background:var(--bg);color:var(--text);overflow-x:hidden;
+  transition:background .35s,color .35s;
+}
+
+/* BG */
+.bg{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 700px 500px at 15% 10%,rgba(99,102,241,.08),transparent),
+    radial-gradient(ellipse 500px 500px at 85% 80%,rgba(6,182,212,.06),transparent);
+  animation:drift 25s ease-in-out infinite alternate;
+}
+[data-theme="dark"] .bg{
+  background:
+    radial-gradient(ellipse 700px 500px at 15% 10%,rgba(99,102,241,.05),transparent),
+    radial-gradient(ellipse 500px 500px at 85% 80%,rgba(6,182,212,.03),transparent);
+}
+@keyframes drift{0%{transform:translate(0,0) scale(1)}100%{transform:translate(-20px,15px) scale(1.04)}}
+
+/* Glass */
+.glass{
+  background:var(--glass-bg);
+  backdrop-filter:blur(20px) saturate(180%);
+  -webkit-backdrop-filter:blur(20px) saturate(180%);
+  border:1px solid var(--glass-border);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  transition:background .35s,border-color .35s,box-shadow .35s,transform .25s;
+}
+.glass:hover{
+  box-shadow:var(--shadow-lg);
+}
+
+/* Theme Toggle */
+.theme-toggle{
+  position:fixed;top:20px;right:24px;z-index:100;
+  width:52px;height:28px;border-radius:14px;
+  background:var(--toggle-bg);border:1px solid var(--border);
+  cursor:pointer;transition:all .3s;
+  display:flex;align-items:center;padding:0 4px;
+}
+.theme-toggle:hover{border-color:var(--accent)}
+.theme-toggle .knob{
+  width:20px;height:20px;border-radius:50%;
+  background:var(--toggle-icon);
+  transition:transform .3s,background .3s;
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;line-height:1;
+  box-shadow:0 1px 4px rgba(0,0,0,.15);
+}
+[data-theme="dark"] .theme-toggle .knob{transform:translateX(24px)}
+
+/* Container */
+.container{position:relative;z-index:1;max-width:860px;margin:0 auto;padding:24px 20px}
+
+/* Hero */
+.hero{text-align:center;padding:80px 0 56px}
+.hero h1{
+  font-size:clamp(2.2rem,6vw,3.5rem);font-weight:800;
+  background:var(--hero-grad);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;line-height:1.3;
+  letter-spacing:-.02em;
+}
+.hero .subtitle{
+  margin-top:20px;font-size:1.15rem;color:var(--text2);
+  max-width:520px;margin-left:auto;margin-right:auto;line-height:1.7;
+}
+.hero .version-badge{
+  display:inline-block;margin-top:16px;
+  padding:4px 16px;font-size:.8rem;font-weight:600;
+  border-radius:20px;
+  background:var(--tag-bg);color:var(--tag-color);
+  border:1px solid var(--step-border);
+}
+.hero-btns{
+  display:flex;flex-wrap:wrap;gap:12px;justify-content:center;
+  margin-top:36px;
+}
+.hero-btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  height:48px;padding:0 24px;border-radius:12px;
+  font-size:.95rem;font-weight:600;text-decoration:none;
+  cursor:pointer;transition:all .25s;
+  border:1px solid transparent;
+}
+.hero-btn svg{flex-shrink:0}
+.hero-btn-install{
+  color:#fff;
+  background:linear-gradient(135deg,var(--accent),var(--cyan));
+  box-shadow:0 4px 20px rgba(99,102,241,.3);
+}
+.hero-btn-install:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(99,102,241,.45)}
+.hero-btn-view{
+  color:var(--accent);
+  background:var(--glass-bg);
+  border-color:var(--accent);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  font-size:1.05rem;
+}
+.hero-btn-view:hover{transform:translateY(-2px);background:rgba(99,102,241,.1);box-shadow:0 4px 20px rgba(99,102,241,.2)}
+.hero-btn-pan{
+  color:#fff;
+  background:linear-gradient(135deg,#6366f1,#8b5cf6);
+  box-shadow:0 4px 20px rgba(99,102,241,.25);
+}
+.hero-btn-pan:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(99,102,241,.4)}
+.hero-btn-author{
+  color:var(--text);background:var(--glass-bg);
+  border-color:var(--glass-border);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+}
+.hero-btn-author:hover{border-color:var(--accent);color:var(--accent);background:rgba(99,102,241,.06);transform:translateY(-2px)}
+.hero-btn-source{
+  color:var(--text);background:var(--glass-bg);
+  border-color:var(--glass-border);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+}
+.hero-btn-source:hover{border-color:var(--accent);color:var(--accent);background:rgba(99,102,241,.06);transform:translateY(-2px)}
+.hero-btn-pan-wrap{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;max-width:280px}
+.hero-btn-pan-tip{font-size:.78rem;color:var(--text3);line-height:1.4}
+.hero-btn-pan-tip a{color:var(--cyan);text-decoration:none;font-weight:500}
+.hero-btn-pan-tip a:hover{text-decoration:underline}
+.hero-btn-row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;width:100%}
+
+/* Features */
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;padding:32px 0}
+.feature{padding:28px}
+.feature:hover{transform:translateY(-4px)}
+.feature h3{font-size:1.05rem;font-weight:600;margin-bottom:10px;color:var(--text)}
+.feature p{font-size:.875rem;color:var(--text2);line-height:1.65}
+.feature .icon{font-size:1.75rem;margin-bottom:14px;display:block;color:var(--accent)}
+.feature .icon svg{width:28px;height:28px}
+
+/* Section */
+.section-title{
+  font-size:1.5rem;font-weight:700;
+  margin:56px 0 28px;padding-left:14px;
+  border-left:3px solid var(--accent);
+  transition:border-color .3s;
+}
+
+/* Install Guide */
+.install-guide{padding:28px;margin-bottom:20px}
+.install-guide h3{
+  font-size:1.1rem;font-weight:600;margin-bottom:16px;
+  color:var(--accent);
+  display:flex;align-items:center;gap:8px;
+}
+.install-guide .desc{
+  color:var(--text2);font-size:.9rem;margin-bottom:16px;line-height:1.6;
+}
+
+/* Steps */
+.steps{list-style:none;counter-reset:step;padding:0}
+.steps > li{
+  counter-increment:step;
+  position:relative;
+  padding:12px 16px 12px 52px;
+  margin-bottom:8px;
+  border-radius:10px;
+  background:var(--step-bg);
+  border:1px solid var(--step-border);
+  color:var(--text2);font-size:.9rem;line-height:1.65;
+  transition:background .2s;
+}
+.steps > li:hover{background:var(--tag-bg)}
+.steps > li::before{
+  content:counter(step);
+  position:absolute;left:12px;top:50%;transform:translateY(-50%);
+  width:28px;height:28px;border-radius:50%;
+  background:linear-gradient(135deg,var(--accent),var(--cyan));
+  color:#fff;font-size:.8rem;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+}
+.steps a{color:var(--cyan);text-decoration:none;font-weight:500}
+.steps a:hover{text-decoration:underline}
+.steps code{
+  background:var(--code-bg);color:var(--code-color);
+  padding:2px 8px;border-radius:5px;font-size:.85em;
+  font-family:"SF Mono","Fira Code",Consolas,monospace;
+}
+.steps strong{color:var(--text);font-weight:600}
+.steps .tip{
+  display:block;margin-top:6px;font-size:.82rem;
+  color:var(--text3);font-style:italic;
+}
+.steps .step-download-row{
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:10px;
+}
+.steps .btn-download-crx{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:12px 28px;font-size:1rem;font-weight:700;
+  color:#fff;background:linear-gradient(135deg,#6366f1,#8b5cf6);
+  border:none;border-radius:10px;cursor:pointer;text-decoration:none;
+  box-shadow:0 4px 14px rgba(99,102,241,.35);transition:all .2s;
+  white-space:nowrap;
+}
+.steps .btn-download-crx:hover{
+  transform:translateY(-2px);box-shadow:0 6px 20px rgba(99,102,241,.45);
+}
+.steps .btn-download-crx svg{width:20px;height:20px;flex-shrink:0}
+
+/* Tags */
+.tag{
+  display:inline-block;padding:2px 10px;font-size:.75rem;border-radius:20px;
+  background:var(--tag-bg);color:var(--tag-color);margin-right:6px;
+  transition:background .3s,color .3s;
+}
+
+/* Usage */
+.usage-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:16px}
+.usage-item{padding:20px;border-radius:12px;background:var(--step-bg);border:1px solid var(--step-border);transition:all .2s}
+.usage-item:hover{border-color:var(--accent);transform:translateY(-2px)}
+.usage-item h4{font-size:.95rem;font-weight:600;color:var(--text);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.usage-item p{font-size:.83rem;color:var(--text2);line-height:1.55}
+
+/* FAQ */
+.faq-item{padding:20px 24px;margin-bottom:12px;cursor:pointer}
+.faq-item summary{
+  font-size:.95rem;font-weight:600;color:var(--text);
+  cursor:pointer;list-style:none;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary::after{
+  content:'▸';color:var(--accent);transition:transform .2s;font-size:1rem;
+}
+.faq-item[open] summary::after{transform:rotate(90deg)}
+.faq-item p{margin-top:12px;font-size:.88rem;color:var(--text2);line-height:1.65}
+
+/* Warn */
+.warn-box{
+  border-left:3px solid var(--warn-border)!important;
+  background:var(--warn-bg)!important;
+}
+.warn-box h3{color:var(--warn-text)!important}
+.warn-box p{color:var(--warn-text2)!important}
+
+/* Footer */
+footer{text-align:center;padding:56px 0 32px;color:var(--footer-color);font-size:.8rem;transition:color .3s}
+footer a{color:var(--text3);text-decoration:none;margin:0 6px}
+footer a:hover{color:var(--text2)}
+footer .links{margin-bottom:8px}
+
+/* Modal */
+.modal-overlay{
+  position:fixed;inset:0;z-index:1000;
+  background:rgba(0,0,0,.5);
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;
+  transition:opacity .3s;
+  padding:20px;
+}
+.modal-overlay.show{opacity:1;pointer-events:auto}
+.modal-box{
+  background:var(--surface-solid);
+  border-radius:20px;
+  border:1px solid var(--border);
+  box-shadow:0 20px 60px rgba(0,0,0,.3);
+  max-width:420px;width:100%;
+  padding:36px 32px 28px;
+  text-align:center;
+  transform:scale(.9);transition:transform .3s;
+}
+.modal-overlay.show .modal-box{transform:scale(1)}
+.modal-box .modal-icon{
+  width:56px;height:56px;border-radius:50%;
+  background:linear-gradient(135deg,#6366f1,#8b5cf6);
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto 20px;
+  box-shadow:0 4px 20px rgba(99,102,241,.3);
+}
+.modal-box h3{
+  font-size:1.2rem;font-weight:700;color:var(--text);
+  margin-bottom:8px;
+}
+.modal-box .modal-desc{
+  font-size:.9rem;color:var(--text2);
+  margin-bottom:24px;line-height:1.6;
+}
+.modal-box .code-label{
+  font-size:.8rem;color:var(--text3);
+  margin-bottom:6px;
+}
+.modal-box .code-display{
+  font-size:2rem;font-weight:800;
+  color:#6366f1;
+  letter-spacing:.3em;
+  padding:16px 0;
+  margin-bottom:28px;
+  border-top:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+  font-family:"SF Mono","Fira Code",Consolas,monospace;
+}
+.modal-box .modal-btns{
+  display:flex;gap:12px;justify-content:center;
+}
+.modal-box .modal-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  height:46px;padding:0 24px;border-radius:12px;
+  font-size:.95rem;font-weight:600;text-decoration:none;
+  cursor:pointer;transition:all .25s;
+  border:1px solid transparent;
+}
+.modal-btn-go{
+  color:#fff;
+  background:linear-gradient(135deg,#6366f1,#8b5cf6);
+  box-shadow:0 4px 20px rgba(99,102,241,.3);
+}
+.modal-btn-go:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(99,102,241,.45)}
+.modal-btn-cancel{
+  color:var(--text);background:var(--glass-bg);
+  border-color:var(--glass-border);
+}
+.modal-btn-cancel:hover{border-color:var(--text3)}
+
+@media(max-width:640px){
+  .hero{padding:56px 0 40px}
+  .features{grid-template-columns:1fr}
+  .theme-toggle{top:12px;right:16px}
+  .hero-btns{flex-direction:column;align-items:center}
+  .hero-btn{width:100%;max-width:280px}
+  .hero-btn-row{flex-direction:column;align-items:center}
+  .hero-btn-pan-wrap{max-width:280px}
+  .modal-box{padding:28px 20px 20px}
+  .modal-box .code-display{font-size:1.6rem}
+}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+
+<!-- Theme Toggle -->
+<div class="theme-toggle" onclick="toggleTheme()" title="切换亮暗模式">
+  <div class="knob" id="themeKnob" style="color:#fff"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></div>
+</div>
+
+<div class="container">
+
+<!-- Hero -->
+<div class="hero">
+  <h1>Genshin Wiki Beautify</h1>
+  <p class="subtitle">为原神WIKI (BWIKI) 注入 Liquid Glass 液态玻璃视觉：玻璃顶栏、折叠表格卡片、自定义壁纸、明暗主题，手机 Via 完美支持。</p>
+  <div class="hero-btns">
+    <div class="hero-btn-row">
+      <a class="hero-btn hero-btn-install" href="https://raw.githubusercontent.com/hxtx-hi/Genshin-Wiki-Beautify/main/genshin-wiki-liquid-glass.user.js" onclick="doInstall(event)">
+        <svg width="18" height="18" viewBox="0 0 16 16" fill="#fff"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        立即安装脚本
+      </a>
+      <a class="hero-btn hero-btn-view" href="script-viewer.html">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+        查看脚本原文
+      </a>
+    </div>
+    
+    <div class="hero-btn-row">
+      <a class="hero-btn hero-btn-author" href="https://github.com/hxtx-hi" target="_blank" title="前往作者主页">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        作者主页
+      </a>
+      <a class="hero-btn hero-btn-source" href="https://github.com/hxtx-hi/Genshin-Wiki-Beautify" target="_blank" title="查看源码">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M2 2.5A2.5 2.5 0 014.5 0h8.75a.75.75 0 01.75.75v12.5a.75.75 0 01-.75.75h-2.5a.75.75 0 110-1.5h1.75v-2h-8a1 1 0 00-.714 1.7.75.75 0 01-1.072 1.05A2.495 2.495 0 012 11.5v-9zm1.5-1.5a1 1 0 00-1 1v9.154A.997.997 0 013 12h9V1.5H4.5zM5 12h6v1.5H5V12z"/></svg>
+        查看源码
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- Features -->
+<div class="features">
+<div class="feature glass">
+<span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z"/></svg></span>
+<h3>液态玻璃视觉</h3>
+<p>顶栏、卡片、表格、弹窗全面玻璃化，backdrop-filter 毛玻璃质感，亮色/暗色双模式独立适配</p>
+</div>
+<div class="feature glass">
+<span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="10.5" r="2.5"/><circle cx="8.5" cy="7.5" r="2.5"/><circle cx="6.5" cy="12.5" r="2.5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c1.7 0 3-1.3 3-3 0-.8-.3-1.5-.8-2 .5-.5.8-1.2.8-2 0-1.7-1.3-3-3-3z"/></svg></span>
+<h3>自定义壁纸</h3>
+<p>支持本地图片或在线视频作为页面壁纸，明暗模式可分别配置，透明度自由调节</p>
+</div>
+<div class="feature glass">
+<span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 0 0 20M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg></span>
+<h3>主题色调</h3>
+<p>通过色相、饱和度、明度三轴色盘自由调节全局主题色，实时预览，一键应用</p>
+</div>
+<div class="feature glass">
+<span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg></span>
+<h3>表格折叠卡片</h3>
+<p>wikitable 与 H2 分区重整为「标题条 + 点击展开」的折叠卡，宽表默认收起，整页瞬间清爽</p>
+</div>
+<div class="feature glass">
+<span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></span>
+<h3>移动端适配</h3>
+<p>手机 UA 自动适配顶栏与布局，Via 浏览器完美支持，移动端体验丝滑流畅</p>
+</div>
+<div class="feature glass">
+<span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span>
+<h3>暗色模式</h3>
+<p>所有玻璃效果、壁纸、面板在暗色模式下均有独立适配，夜间使用不刺眼</p>
+</div>
+</div>
+
+<!-- Installation -->
+<h2 class="section-title">安装教程</h2>
+
+<!-- Edge -->
+<div class="install-guide glass">
+<h3><span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:#0c8c4d;vertical-align:middle;margin-right:2px"></span> Edge 浏览器安装</h3>
+<p class="desc">Edge 浏览器内置扩展商店，可直接安装 Tampermonkey。</p>
+<ol class="steps">
+<li>打开 Edge，访问 <a href="https://microsoftedge.microsoft.com/addons/detail/tampermonkey/iikmkjmpaadaobahmlepeloendndfphd" target="_blank">Edge 扩展商店 — Tampermonkey</a>，点击「获取」安装扩展</li>
+<li>安装完成后，浏览器右上角会出现 Tampermonkey 图标，确认扩展已启用</li>
+<li>点击本页上方的「<strong>立即安装脚本</strong>」按钮</li>
+<li>Tampermonkey 会自动弹出安装确认页面，点击「<strong>安装</strong>」</li>
+<li>打开 <a href="https://wiki.biligame.com/ys/" target="_blank">wiki.biligame.com/ys</a>，页面右下角出现 <code>[+]</code> 悬浮球即为安装成功</li>
+</ol>
+</div>
+
+<!-- Chrome -->
+<div class="install-guide glass">
+<h3><span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:#1a73e8;vertical-align:middle;margin-right:2px"></span> Chrome 浏览器安装</h3>
+<p class="desc">Chrome 推荐从 Tampermonkey 官网下载安装，不依赖应用商店。</p>
+<ol class="steps">
+<li>访问 <a href="https://www.tampermonkey.net/" target="_blank">Tampermonkey 官网</a>（tampermonkey.net），点击页面中的「<strong>Download</strong>」</li>
+<li>在下载页面找到 Chrome 区域，点击下载 <code>.crx</code> 安装包
+<div class="step-download-row">
+<a class="btn-download-crx" href="https://data.tampermonkey.net/tampermonkey_stable.crx" target="_blank" rel="noopener">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+一键下载插件
+</a>
+<span class="tip">备选方案：如果官网下载缓慢，可前往 <a href="https://github.com/Tampermonkey/tampermonkey/releases" target="_blank">GitHub Releases</a> 下载最新版 <code>.crx</code> 文件</span>
+</div></li>
+<li>在 Chrome 地址栏输入 <code>chrome://extensions/</code> 并回车，打开扩展管理页</li>
+<li>打开页面右上角的「<strong>开发者模式</strong>」开关</li>
+<li>将下载好的 <code>.crx</code> 文件直接拖拽到 Chrome 扩展管理页面中</li>
+<li>弹出确认对话框，点击「<strong>添加扩展程序</strong>」完成安装</li>
+<li>点击本页上方的「<strong>立即安装脚本</strong>」按钮</li>
+<li>Tampermonkey 会自动弹出安装确认页面，点击「<strong>安装</strong>」</li>
+<li>打开 <a href="https://wiki.biligame.com/ys/" target="_blank">wiki.biligame.com/ys</a>，页面右下角出现 <code>[+]</code> 悬浮球即为安装成功</li>
+</ol>
+</div>
+
+<!-- Mobile -->
+<div class="install-guide glass">
+<h3><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg> 手机端 — Via 浏览器（安卓 / iOS）</h3>
+<p class="desc">Via 浏览器原生支持油猴脚本，无需额外安装扩展。</p>
+<ol class="steps">
+<li>在 Via 浏览器中点击本页上方的「<strong>立即安装脚本</strong>」按钮</li>
+<li>Via 会自动识别为油猴脚本，弹出安装提示</li>
+<li>点击「<strong>确定</strong>」，脚本即刻生效</li>
+<li>打开 <a href="https://wiki.biligame.com/ys/" target="_blank">wiki.biligame.com/ys</a>，页面右下角出现 <code>[+]</code> 悬浮球即为安装成功</li>
+</ol>
+<p style="margin-top:16px;padding:12px 16px;border-radius:8px;background:var(--warn-bg);border:1px solid var(--warn-border);color:var(--warn-text2);font-size:.85rem;line-height:1.6">
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;flex-shrink:0;margin-top:2px"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.3.3.5.7.5 1.1V17h7v-1.2c0-.4.2-.8.5-1.1A7 7 0 0 0 12 2z"/></svg> 如果没有自动弹出提示，可以手动导入：Via 菜单 → 设置 → 脚本 → 添加脚本 → 将脚本内容粘贴进去 → 保存
+</p>
+</div>
+
+<!-- Usage -->
+<h2 class="section-title">使用说明</h2>
+
+<div class="install-guide glass">
+<p class="desc">安装成功后，打开 <a href="https://wiki.biligame.com/ys/" target="_blank">wiki.biligame.com/ys</a>，页面右下角会出现一个<strong style="color:var(--accent)">可拖动的悬浮球 <code style="background:var(--code-bg);color:var(--code-color);padding:2px 8px;border-radius:5px">[+]</code></strong>。点击它即可打开设置面板。</p>
+
+<div class="usage-grid">
+<div class="usage-item">
+<h4><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg> 壁纸</h4>
+<p>点击「选择图片」上传本地图片作为页面壁纸，也可粘贴视频 URL 使用视频壁纸；明暗模式可分别配置不同壁纸</p>
+</div>
+<div class="usage-item">
+<h4><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> 透明度</h4>
+<p>拖动滑块调节壁纸透明度（0% ~ 100%），数值越低壁纸越淡，推荐 30% ~ 60%</p>
+</div>
+<div class="usage-item">
+<h4><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 18 3 22 9 12 22 2 9 6 3"/><path d="M11 3L8 9l4 13 4-13-3-6M2 9h20"/></svg> 玻璃效果</h4>
+<p>开关毛玻璃效果。开启后，顶栏、卡片、表格、弹窗等组件会显示半透明模糊背景</p>
+</div>
+<div class="usage-item">
+<h4><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="10.5" r="2.5"/><circle cx="8.5" cy="7.5" r="2.5"/><circle cx="6.5" cy="12.5" r="2.5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c1.7 0 3-1.3 3-3 0-.8-.3-1.5-.8-2 .5-.5.8-1.2.8-2 0-1.7-1.3-3-3-3z"/></svg> 主题色</h4>
+<p>通过 HSV 色盘选择主题色，拖动 H（色相）、S（饱和度）、V（明度）三个滑块实时调整全局色调</p>
+</div>
+<div class="usage-item">
+<h4><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="4" x2="9" y2="20"/></svg> 表格折叠</h4>
+<p>wikitable 与 H2 分区自动折叠成「标题条 + 点击展开」的玻璃卡片，面板开关可随时整体还原</p>
+</div>
+<div class="usage-item">
+<h4><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg> 明暗模式</h4>
+<p>浅色 / 深色手动切换，两种模式下的玻璃效果与壁纸均有独立适配</p>
+</div>
+</div>
+
+<p style="margin-top:16px;padding:12px 16px;border-radius:8px;background:var(--warn-bg);border:1px solid var(--warn-border);color:var(--warn-text2);font-size:.85rem;line-height:1.6">
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;flex-shrink:0;margin-top:2px"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.3.3.5.7.5 1.1V17h7v-1.2c0-.4.2-.8.5-1.1A7 7 0 0 0 12 2z"/></svg> 所有设置自动保存到本地，刷新页面后依然生效；长按悬浮球可拖动到屏幕任意位置
+</p>
+
+</div>
+
+<h2 class="section-title">常见问题</h2>
+
+<div class="install-guide glass">
+<details class="faq-item" open>
+<summary>安装后没有看到悬浮球？</summary>
+<p>请确认：① Tampermonkey 扩展已启用（浏览器右上角图标应为亮色）；② 脚本已在 Tampermonkey 管理面板中显示为「已启用」状态；③ 当前访问的网址是 <code>wiki.biligame.com/ys</code>。如果仍不显示，尝试硬刷新页面（Ctrl+Shift+R）。</p>
+</details>
+<details class="faq-item">
+<summary>Chrome 拖入 .crx 文件提示「无法安装」？</summary>
+<p>这是 Chrome 的安全策略限制。解决方法：① 确保已开启「开发者模式」；② 尝试将 <code>.crx</code> 文件后缀改为 <code>.zip</code> 并解压，然后在扩展管理页点击「加载已解压的扩展程序」选择解压后的文件夹。</p>
+</details>
+<details class="faq-item">
+<summary>毛玻璃效果卡顿或不显示？</summary>
+<p>毛玻璃效果（backdrop-filter）依赖 GPU 加速。如果卡顿：① 关闭其他占用 GPU 的标签页；② 在浏览器设置中确认「硬件加速」已开启；③ 如果仍卡顿，可在面板中关闭亚克力效果，仅保留透明背景。</p>
+</details>
+<details class="faq-item">
+<summary>脚本更新后如何升级？</summary>
+<p>Tampermonkey 默认会自动检查脚本更新。也可手动更新：打开 Tampermonkey 管理面板 → 找到本脚本 → 点击「编辑」旁的更新图标。或直接重新点击本页的「立即安装」按钮覆盖安装。</p>
+</details>
+<details class="faq-item">
+<summary>如何卸载脚本？</summary>
+<p>打开 Tampermonkey 管理面板（点击浏览器右上角 Tampermonkey 图标 → 管理面板），找到「Genshin Wiki Beautify」，点击右侧删除图标即可。</p>
+</details>
+</div>
+
+<!-- Footer -->
+<footer>
+<div class="links">
+  <a href="https://github.com/hxtx-hi/Genshin-Wiki-Beautify" target="_blank">GitHub</a>·
+  
+  <a href="https://github.com/hxtx-hi/Genshin-Wiki-Beautify/releases" target="_blank">Releases</a>·
+  <a href="https://github.com/hxtx-hi" target="_blank">作者主页</a>
+</div>
+<p>Genshin Wiki Beautify · MIT License · Made with <svg width="12" height="12" viewBox="0 0 24 24" fill="#ef4444" style="vertical-align:middle"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></p>
+</footer>
+
+</div>
+
+<script>
+function toggleTheme(){
+  var sunSVG='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+  var moonSVG='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+  const html=document.documentElement;
+  const next=html.getAttribute('data-theme')==='light'?'dark':'light';
+  html.setAttribute('data-theme',next);
+  document.getElementById('themeKnob').innerHTML=next==='light'?sunSVG:moonSVG;
+  localStorage.setItem('gwb-theme',next);
+}
+(function(){
+  var sunSVG='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+  var moonSVG='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+  const saved=localStorage.getItem('gwb-theme');
+  if(saved){
+    document.documentElement.setAttribute('data-theme',saved);
+    document.getElementById('themeKnob').innerHTML=saved==='light'?sunSVG:moonSVG;
+  }
+})();
+
+function doInstall(e){
+  // Let the link navigate naturally to GitHub raw
+}
+
+</script>
+
+</body>
+</html>
