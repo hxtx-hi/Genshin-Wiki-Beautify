@@ -427,6 +427,11 @@ html.ys-lg-dark.ys-lg-heimu .heimu * {
 html.ys-lg-custombar .wiki-header.navbar,
 html.ys-lg-custombar .wiki-header.navbar .nav-head { display: none !important; }
 html.ys-lg-custombar #biliGameHeader { display: none !important; }
+/* 电脑版哔哩哔哩游戏顶栏（主站/首页/排行榜/大会员礼包…）：真实 DOM 是 class，
+   原 #biliGameHeader 选择器匹配不到，这里按真实类名整条隐藏。 */
+html.ys-lg-custombar .bili-game-header-nav,
+html.ys-lg-custombar .bili-game-header-nav-bar,
+html.ys-lg-custombar .bili-game-header-nav-main { display: none !important; }
 
 #yslg-topbar {
   position: fixed; top: 8px; left: 10px; right: 10px; z-index: 9999;
