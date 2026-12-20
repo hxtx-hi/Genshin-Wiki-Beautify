@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         原神WIKI · Liquid Glass 现代化美化
 // @namespace    https://wiki.biligame.com/ys/
-// @version      2.4.4
-// @description  为「原神WIKI (BWIKI)」注入 Liquid Glass 液态玻璃视觉。v2.4.4 全站补漏美化（首页宫格提亮/属性筛选玻璃化/WIKI大事记按钮/烤色PNG按钮自动滤镜/角色故事panel玻璃化）、评论区默认收起。自带可拖拽控制面板。
+// @version      2.4.5
+// @description  为「原神WIKI (BWIKI)」注入 Liquid Glass 液态玻璃视觉。v2.4.5 首页底部「关于本WIKI」「旅行者酒馆」等大区块默认折叠；评论区收起；折叠表格卡片；烤色PNG按钮自动滤镜。自带可拖拽控制面板。
 // @author       WorkBuddy
 // @match        https://wiki.biligame.com/ys/*
 // @match        https://wiki.biligame.com/ys
@@ -49,7 +49,7 @@
     dark:    getCfg('dark', false),
     fab:     getCfg('fab', true),  // 悬浮球是否显示
     hideapp: getCfg('hideapp', true), // 隐藏顶部下载横幅
-    autofold: getCfg('autofold', true), // 自动折叠表格卡片
+    autofold: getCfg('autofold', true), // 自动折叠表格卡片、评论区、首页底部区块
     pos:     getCfg('pos', '')     // 悬浮球位置 "x,y"
   };
 
@@ -962,6 +962,7 @@ html body #mw-content-text h4, html body #bodyContent h4 {
 #mw-content-text h3 a, #mw-content-text h4 a { color: var(--lg-text) !important; }
 /* 分区折叠后：原 H2 横幅在卡片内隐藏（标题条已承载文字，锚点仍可跳转） */
 .ys-lg-fold-body > h2 { display: none !important; }
+.ys-lg-home-fold .ys-lg-fold-body > .sy-box-1-n > .sy-title-1 { display: none !important; }
 .ys-lg-fold-body > .toc { margin: 6px !important; }
 
 /* 导航盒的米黄容器（.navigation-not-searchable）也一并透明化 */
@@ -1752,7 +1753,7 @@ html.ys-lg-dark .lg-btn { background:rgba(255,255,255,.08); color:#e6e9f5; borde
     document.getElementById('lg-autofold').addEventListener('click', function () {
       state.autofold = !state.autofold; this.classList.toggle('on', state.autofold);
       setCfg('autofold', state.autofold);
-      if (state.autofold) { foldWikiTables(); foldH2Sections(); foldComments(); setTimeout(function () { foldWikiTables(); foldH2Sections(); foldComments(); }, 300); }
+      if (state.autofold) { foldWikiTables(); foldH2Sections(); foldComments(); foldHomeSections(); setTimeout(function () { foldWikiTables(); foldH2Sections(); foldComments(); foldHomeSections(); }, 300); }
       else unfoldWikiTables();
     });
     document.getElementById('lg-blur').addEventListener('input', function () {
@@ -2054,6 +2055,64 @@ html.ys-lg-dark .lg-btn { background:rgba(255,255,255,.08); color:#e6e9f5; borde
   }
 
   /* =========================================================================
+   * 3.10d 首页底部大区块折叠
+   *      「关于本WIKI」「旅行者酒馆」等 .sy-box-1-n 区块整块折叠，
+   *      标题条复用区块自身的 sy-title-1 文案。
+   * =======================================================================*/
+  function foldHomeSections() {
+    if (!state.autofold) return;
+    document.querySelectorAll('.sy-box-1-n > .sy-title-1').forEach(function (t) {
+      var name = (t.textContent || '').trim();
+      /* 只折叠底部大区块（关于本WIKI / 旅行者酒馆），当期活动等保持常驻 */
+      if (!/关于本WIKI|旅行者酒馆|相关链接/.test(name)) return;
+      var box = t.parentElement;               /* .sy-box-1-n：标题+内容整体 */
+      if (box.closest('.ys-lg-fold') || box.dataset.yslgHome) return;
+      box.dataset.yslgHome = '1';
+
+      var fold = document.createElement('div');
+      fold.className = 'ys-lg-fold ys-lg-home-fold';
+      var head = document.createElement('div');
+      head.className = 'ys-lg-fold-head';
+      var title = document.createElement('span');
+      title.className = 'ys-lg-fold-title';
+      title.textContent = name;
+      var meta = document.createElement('span');
+      meta.className = 'ys-lg-fold-meta';
+      meta.textContent = '点击展开';
+      var arrow = document.createElement('span');
+      arrow.className = 'ys-lg-fold-arrow';
+      head.appendChild(title); head.appendChild(meta); head.appendChild(arrow);
+      var body = document.createElement('div');
+      body.className = 'ys-lg-fold-body';
+
+      box.parentNode.insertBefore(fold, box);
+      body.appendChild(box);
+      fold.appendChild(head);
+      fold.appendChild(body);
+      head.addEventListener('click', function () {
+        var open = fold.classList.contains('ys-lg-open');
+        meta.textContent = open ? '点击展开' : '点击收起';
+        if (open) {
+          body.style.maxHeight = body.scrollHeight + 'px';
+          requestAnimationFrame(function () {
+            fold.classList.remove('ys-lg-open');
+            body.style.maxHeight = '0px';
+          });
+        } else {
+          fold.classList.add('ys-lg-open');
+          body.style.maxHeight = body.scrollHeight + 'px';
+          body.addEventListener('transitionend', function te(e) {
+            if (e.propertyName === 'max-height' && fold.classList.contains('ys-lg-open')) {
+              body.style.maxHeight = 'none';
+              body.removeEventListener('transitionend', te);
+            }
+          });
+        }
+      });
+    });
+  }
+
+  /* =========================================================================
    * 3.10b 烤色 PNG 按钮自动玻璃化
    *      首页/文章页大量按钮颜色烤在 PNG 里（往期活动、了解旅行者酒馆、
    *      创建新页面、刷新页面、前往下载…）。用 canvas 取平均色判断：
@@ -2206,15 +2265,16 @@ html.ys-lg-dark .lg-btn { background:rgba(255,255,255,.08); color:#e6e9f5; borde
   foldWikiTables();
   foldH2Sections();
   foldComments();
+  foldHomeSections();
   tintHomeBadges();
   tintBakedButtons();
-  setTimeout(function () { foldWikiTables(); foldH2Sections(); foldComments(); tintHomeBadges(); tintBakedButtons(); }, 800);   // 字体/图片加载后补一遍
-  setTimeout(function () { tintBakedButtons(); foldComments(); }, 2200);   // 图片加载完成后再补一遍
+  setTimeout(function () { foldWikiTables(); foldH2Sections(); foldComments(); foldHomeSections(); tintHomeBadges(); tintBakedButtons(); }, 800);   // 字体/图片加载后补一遍
+  setTimeout(function () { tintBakedButtons(); foldComments(); foldHomeSections(); }, 2200);   // 图片加载完成后再补一遍
   /* 首页底部区块懒加载：滚动时节流补染徽章与烤色按钮 */
   var tintTimer = null;
   window.addEventListener('scroll', function () {
     if (tintTimer) return;
-    tintTimer = setTimeout(function () { tintTimer = null; tintHomeBadges(); tintBakedButtons(); foldComments(); }, 300);
+    tintTimer = setTimeout(function () { tintTimer = null; tintHomeBadges(); tintBakedButtons(); foldComments(); foldHomeSections(); }, 300);
   }, { passive: true });
   if (document.body) injectPanel();
   else document.addEventListener('DOMContentLoaded', injectPanel);
