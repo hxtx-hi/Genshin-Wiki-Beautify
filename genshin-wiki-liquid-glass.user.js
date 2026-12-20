@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         原神WIKI · Liquid Glass 现代化美化
 // @namespace    https://wiki.biligame.com/ys/
-// @version      2.5.0
-// @description  为「原神WIKI (BWIKI)」注入 Liquid Glass 液态玻璃视觉。v2.5.0 搜索页精细重构、暗色白幕与侧栏黑底白字、黑幕自动展示开关；角色页自带背景做壁纸；页脚移除、任务剧情/角色页表格默认展开特例；首页底部大区块默认折叠；评论区收起；折叠表格卡片；烤色PNG按钮自动滤镜。自带可拖拽控制面板。
+// @version      2.5.1
+// @description  为「原神WIKI (BWIKI)」注入 Liquid Glass 液态玻璃视觉。v2.5.1 暗色侧栏logo保持原样、搜索页隐藏原搜索栏仅留筛选、高级筛选文字暗色可见、标题栏与搜索框预填关键词；搜索页精细重构、暗色白幕与侧栏黑底白字、黑幕自动展示开关；角色页自带背景做壁纸；页脚移除、任务剧情/角色页表格默认展开特例；首页底部大区块默认折叠；评论区收起；折叠表格卡片；烤色PNG按钮自动滤镜。自带可拖拽控制面板。
 // @author       WorkBuddy
 // @match        https://wiki.biligame.com/ys/*
 // @match        https://wiki.biligame.com/ys
@@ -666,9 +666,10 @@ html.ys-lg-dark .mw-nav-menu .mw-menu-title,
 html.ys-lg-dark .mw-nav-menu .mw-li-menu-1 {
   border-bottom-color: rgba(255, 255, 255, .08) !important;
 }
+/* 侧栏「原神WIKI」logo 在暗色下保持原样，不做反色/滤镜 */
 html.ys-lg-dark .mw-nav-menu .nav-logo img,
 html.ys-lg-dark .mw-nav-menu .nav-logo svg {
-  filter: brightness(0) invert(1) drop-shadow(0 0 8px rgba(150, 180, 255, .35));
+  filter: none !important;
 }
 html.ys-lg-dark .mw-nav-menu .nav-close {
   background: rgba(255, 255, 255, .06) !important;
@@ -1480,7 +1481,11 @@ html body .plotOptions.plotActive {
   padding: 14px 16px 16px !important;
   border-radius: var(--lg-radius) !important;
 }
-#mw-search-top-table { margin-bottom: 12px !important; }
+/* 标题栏已内置搜索入口：隐藏原站搜索表单，本页只保留筛选区 */
+#mw-search-top-table,
+#mw-search-top-table .oo-ui-fieldLayout,
+.mw-search-form-wrapper .mw-search-form,
+#mw-searchform { display: none !important; }
 #mw-search-top-table .oo-ui-fieldLayout,
 #mw-search-top-table .oo-ui-fieldLayout-body,
 #mw-search-top-table .oo-ui-fieldLayout-field {
@@ -1576,6 +1581,19 @@ html body .plotOptions.plotActive {
 #mw-searchoptions input[type="checkbox"] { accent-color: ${c1} !important; }
 #mw-searchoptions .divider { display: none !important; }
 .ys-lg-search-fold { margin: 4px 0 14px !important; }
+/* 暗色模式：高级筛选 / 展开按钮文字强制浅色，避免完全看不见 */
+html.ys-lg-dark #mw-search-togglebox input[type="button"],
+html.ys-lg-dark #mw-search-togglebox label,
+html.ys-lg-dark #mw-searchoptions td label,
+html.ys-lg-dark #mw-searchoptions a,
+html.ys-lg-dark .ys-lg-search-fold .ys-lg-fold-title,
+html.ys-lg-dark .ys-lg-search-fold .ys-lg-fold-meta {
+  color: #eef1fa !important;
+}
+html.ys-lg-dark .ys-lg-search-fold .ys-lg-fold-arrow { border-color: #9db8ff !important; }
+html.ys-lg-dark .ys-lg-search-fold .ys-lg-fold-head {
+  background: rgba(120, 150, 255, .16) !important;
+}
 /* 结果区：卡片化 */
 .searchresults { display: block !important; }
 .mw-search-exists {
@@ -1701,11 +1719,15 @@ html body .plotOptions.plotActive {
     root.classList.add('ys-lg-custombar');
     if (bar) return; // 已注入，避免重复
 
+    // 搜索结果页：标题栏显示搜索关键词，而不是固定的「搜索」标题
+    var searchTerm = '';
+    try { searchTerm = new URLSearchParams(location.search).get('search') || ''; } catch (err) {}
     var h = document.getElementById('firstHeading');
     var title = h ? (h.textContent || '').trim() : '';
     if (!title) {
       title = (document.title || '').split(/\s*[-–—|]\s*/)[0].trim() || '原神WIKI';
     }
+    if (searchTerm) title = searchTerm;
 
     bar = document.createElement('div');
     bar.id = 'yslg-topbar';
@@ -1743,6 +1765,8 @@ html body .plotOptions.plotActive {
     });
     /* 搜索键：展开内嵌搜索栏（非线性推开），不再转发原站跳转 */
     var sbInput = document.getElementById('yslg-sb-input');
+    // 搜索页：输入框默认填入当前搜索关键词，方便直接修改再搜
+    if (searchTerm) sbInput.value = searchTerm;
     function submitSearch() {
       var q = (sbInput.value || '').trim();
       if (!q) { sbInput.focus(); return; }
@@ -1777,7 +1801,7 @@ html body .plotOptions.plotActive {
       if (!bar.classList.contains('yslg-searching')) return;
       if (bar.contains(e.target)) return;
       bar.classList.remove('yslg-searching');
-      sbInput.value = '';
+      sbInput.value = searchTerm || '';
     });
     document.getElementById('yslg-note').addEventListener('click', function () {
       var n = document.getElementById('navNote');
