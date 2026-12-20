@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         原神WIKI · Liquid Glass 现代化美化
 // @namespace    https://wiki.biligame.com/ys/
-// @version      2.4.8
-// @description  为「原神WIKI (BWIKI)」注入 Liquid Glass 液态玻璃视觉。v2.4.8 黑幕自动展示开关（默认关闭）；角色页自带背景做壁纸；页脚移除、任务剧情/角色页表格默认展开特例；首页底部大区块默认折叠；评论区收起；折叠表格卡片；烤色PNG按钮自动滤镜。自带可拖拽控制面板。
+// @version      2.5.0
+// @description  为「原神WIKI (BWIKI)」注入 Liquid Glass 液态玻璃视觉。v2.5.0 搜索页精细重构、暗色白幕与侧栏黑底白字、黑幕自动展示开关；角色页自带背景做壁纸；页脚移除、任务剧情/角色页表格默认展开特例；首页底部大区块默认折叠；评论区收起；折叠表格卡片；烤色PNG按钮自动滤镜。自带可拖拽控制面板。
 // @author       WorkBuddy
 // @match        https://wiki.biligame.com/ys/*
 // @match        https://wiki.biligame.com/ys
@@ -124,6 +124,13 @@
   function getWallOpacity() { var v = parseFloat(getCfg('bgopacity', 1)); return isNaN(v) ? 1 : v; }
   function setWallOpacity(v) { setCfg('bgopacity', v); }
   function isDarkActive() { return document.documentElement.classList.contains('ys-lg-dark'); }
+  // 面板中「自动展示黑幕/白幕」文案随明暗模式切换
+  function syncHeimuLabel() {
+    var sw = document.getElementById('lg-heimu');
+    if (!sw || !sw.parentElement) return;
+    var label = sw.parentElement.querySelector('span');
+    if (label) label.textContent = isDarkActive() ? '自动展示白幕' : '自动展示黑幕';
+  }
   function wallTypeKey() {
     if (getWallDual()) return isDarkActive() ? 'bgtype_dark' : 'bgtype_light';
     return 'bgtype';
@@ -395,11 +402,23 @@ html.ys-lg-heimu .heimu * {
   color: #fff !important;
   text-shadow: 0 1px 2px rgba(0, 0, 0, .35);
 }
+/* 暗色模式下「黑幕」反转为「白幕」：白底白字隐藏，悬停或自动展示时深字 */
+html.ys-lg-dark .heimu,
+html.ys-lg-dark .heimu a,
+html.ys-lg-dark a .heimu {
+  background: #f3f4f8 !important;
+  color: #f3f4f8 !important;
+}
+html.ys-lg-dark .heimu:hover,
+html.ys-lg-dark .heimu:hover a,
+html.ys-lg-dark a .heimu:hover { color: #161a2a !important; }
 html.ys-lg-dark.ys-lg-heimu .heimu,
 html.ys-lg-dark.ys-lg-heimu .heimu a,
 html.ys-lg-dark.ys-lg-heimu a .heimu,
 html.ys-lg-dark.ys-lg-heimu .heimu * {
-  color: #f2f4fa !important;
+  background: #f3f4f8 !important;
+  color: #161a2a !important;
+  text-shadow: none !important;
 }
 
 /* ---------- 自定义顶栏：隐藏官方按钮，自建药丸玻璃顶栏 ----------
@@ -629,6 +648,38 @@ html.ys-lg-dark .BOX-zt, html.ys-lg-dark .BOX-N, html.ys-lg-dark .BOX-title-2 {
   border-radius: 8px !important;
 }
 /* 侧栏菜单二三级深色块玻璃化 */
+/* ---------- 暗色模式：汉堡侧栏黑底白字 ---------- */
+html.ys-lg-dark .mw-nav-menu {
+  background: #0f121c !important;
+  color: #e8ecf7 !important;
+  border-right: 1px solid rgba(255, 255, 255, .1) !important;
+  box-shadow: 8px 0 32px rgba(0, 0, 0, .45) !important;
+}
+html.ys-lg-dark .mw-nav-menu *,
+html.ys-lg-dark .mw-nav-menu a,
+html.ys-lg-dark .mw-nav-menu li,
+html.ys-lg-dark .mw-nav-menu span,
+html.ys-lg-dark .mw-nav-menu div {
+  color: #e8ecf7 !important;
+}
+html.ys-lg-dark .mw-nav-menu .mw-menu-title,
+html.ys-lg-dark .mw-nav-menu .mw-li-menu-1 {
+  border-bottom-color: rgba(255, 255, 255, .08) !important;
+}
+html.ys-lg-dark .mw-nav-menu .nav-logo img,
+html.ys-lg-dark .mw-nav-menu .nav-logo svg {
+  filter: brightness(0) invert(1) drop-shadow(0 0 8px rgba(150, 180, 255, .35));
+}
+html.ys-lg-dark .mw-nav-menu .nav-close {
+  background: rgba(255, 255, 255, .06) !important;
+  border-radius: 999px !important;
+}
+html.ys-lg-dark .mw-nav-menu a:hover { color: #9db8ff !important; }
+html.ys-lg-dark .bwiki-sns-wrap {
+  background: #0f121c !important;
+  border-top: 1px solid rgba(255, 255, 255, .08) !important;
+}
+
 .wiki-menu-li-2, .wiki-menu-li-3, .wiki-menu-ul-2 {
   background: var(--lg-glass-bg) !important;
   border-radius: 10px !important;
@@ -1421,6 +1472,194 @@ html body .plotOptions.plotActive {
   -webkit-overflow-scrolling: touch;
 }
 .wikitable.ys-lg-scroll td, .wikitable.ys-lg-scroll th { min-width: 64px !important; }
+
+/* =========================================================================
+ * 搜索结果页（Special:搜索）精细重构
+ * =======================================================================*/
+.mw-search-form-wrapper {
+  padding: 14px 16px 16px !important;
+  border-radius: var(--lg-radius) !important;
+}
+#mw-search-top-table { margin-bottom: 12px !important; }
+#mw-search-top-table .oo-ui-fieldLayout,
+#mw-search-top-table .oo-ui-fieldLayout-body,
+#mw-search-top-table .oo-ui-fieldLayout-field {
+  display: flex !important; align-items: center; gap: 8px !important;
+  flex-wrap: wrap !important; width: auto !important; max-width: 100% !important;
+}
+#mw-search-top-table .oo-ui-fieldLayout-header { display: none !important; }
+#mw-search-top-table .oo-ui-dropdownInputWidget {
+  display: inline-block !important; width: 84px !important;
+  background: transparent !important;
+  border: none !important; border-radius: 999px !important;
+  box-shadow: none !important;
+}
+#mw-search-top-table .oo-ui-dropdownInputWidget select {
+  width: 100% !important; height: 40px !important;
+  background: var(--lg-glass-bg-2) !important; color: var(--lg-text) !important;
+  border: 1px solid var(--lg-stroke-soft) !important;
+  border-radius: 12px !important; padding: 0 8px !important;
+  font-size: 13px !important; box-shadow: var(--lg-inset) !important;
+}
+#mw-search-top-table #ooui-php-1,
+#mw-search-top-table input[name="search"] {
+  flex: 1 1 200px !important; min-width: 140px !important;
+  height: 40px !important; border-radius: 999px !important;
+  padding: 0 16px !important; font-size: 14px !important;
+  background: var(--lg-glass-bg-2) !important; color: var(--lg-text) !important;
+  border: 1px solid var(--lg-stroke-soft) !important;
+  box-shadow: var(--lg-inset) !important;
+}
+#mw-search-top-table #ooui-php-1::placeholder { color: var(--lg-text-mute) !important; }
+#mw-search-top-table input[type="submit"],
+#mw-search-top-table button,
+#mw-search-top-table .mw-searchButton,
+#mw-search-top-table #mw-searchButton {
+  height: 40px !important; min-width: 84px !important; padding: 0 20px !important;
+  border: none !important; border-radius: 999px !important;
+  background: linear-gradient(135deg, ${c1}, ${c2}) !important;
+  color: #fff !important; font-weight: 600 !important; font-size: 14px !important;
+  box-shadow: 0 4px 14px rgba(91, 140, 255, .24) !important;
+  cursor: pointer !important;
+}
+#mw-search-top-table .oo-ui-inputWidget-input,
+#mw-search-top-table .oo-ui-widget { border-radius: 999px !important; }
+#mw-search-top-table .oo-ui-buttonElement { margin-left: 4px !important; }
+#mw-search-top-table .oo-ui-actionFieldLayout-button {
+  margin-left: auto !important;
+}
+/* 搜索类型选项卡 → 玻璃药丸 */
+.mw-search-profile-tabs {
+  background: transparent !important; border: none !important;
+  padding: 0 0 12px !important; margin: 0 !important;
+}
+.mw-search-profile-tabs .search-types ul {
+  display: flex !important; flex-wrap: wrap !important; gap: 8px !important;
+  list-style: none !important; margin: 0 !important; padding: 0 !important;
+}
+.mw-search-profile-tabs .search-types li { margin: 0 !important; float: none !important; }
+.mw-search-profile-tabs .search-types li a {
+  display: inline-block !important; padding: 6px 16px !important;
+  border-radius: 999px !important; font-size: 13px !important;
+  background: var(--lg-glass-bg-2) !important; color: var(--lg-text-mute) !important;
+  border: 1px solid var(--lg-stroke-soft) !important; text-decoration: none !important;
+}
+.mw-search-profile-tabs .search-types li.current a,
+.mw-search-profile-tabs .search-types li.active a,
+.mw-search-profile-tabs .search-types li a:hover {
+  background: linear-gradient(135deg, ${c1}, ${c2}) !important;
+  color: #fff !important; border-color: transparent !important;
+}
+/* 高级选项（命名空间）整块折叠，默认收起 */
+#mw-searchoptions { border: none !important; padding: 0 !important; margin: 0 !important; }
+#mw-searchoptions legend { display: none !important; }
+#mw-searchoptions h4 { display: none !important; }
+#mw-search-togglebox {
+  display: flex !important; align-items: center; gap: 8px !important;
+  margin: 10px 0 !important; flex-wrap: wrap !important;
+}
+#mw-search-togglebox label { color: var(--lg-text-mute) !important; font-size: 12px !important; }
+#mw-search-togglebox input[type="button"] {
+  padding: 4px 12px !important; border-radius: 999px !important;
+  background: var(--lg-glass-bg-2) !important; color: var(--lg-text) !important;
+  border: 1px solid var(--lg-stroke-soft) !important; font-size: 12px !important;
+}
+#mw-searchoptions table {
+  width: 100% !important; border-collapse: separate !important;
+  border-spacing: 4px 6px !important; background: transparent !important;
+}
+#mw-searchoptions td {
+  border: none !important; background: transparent !important;
+  padding: 2px 4px !important; white-space: nowrap !important;
+}
+#mw-searchoptions td label { color: var(--lg-text) !important; font-size: 12px !important; }
+#mw-searchoptions input[type="checkbox"] { accent-color: ${c1} !important; }
+#mw-searchoptions .divider { display: none !important; }
+.ys-lg-search-fold { margin: 4px 0 14px !important; }
+/* 结果区：卡片化 */
+.searchresults { display: block !important; }
+.mw-search-exists {
+  background: var(--lg-glass-bg) !important;
+  border: 1px solid var(--lg-stroke-soft) !important;
+  border-left: 3px solid ${c1} !important;
+  border-radius: var(--lg-radius) !important;
+  padding: 12px 16px !important; margin: 0 0 14px !important;
+  color: var(--lg-text) !important; font-size: 13px !important;
+}
+.mw-search-exists a { color: var(--lg-link) !important; font-weight: 600 !important; }
+.mw-search-results {
+  list-style: none !important; margin: 0 !important; padding: 0 !important;
+  width: 100% !important; max-width: none !important;
+  display: grid !important; gap: 12px !important;
+}
+.mw-search-result {
+  display: block !important; float: none !important; width: auto !important;
+  background: var(--lg-glass-bg) !important;
+  -webkit-backdrop-filter: blur(var(--lg-blur));
+  backdrop-filter: blur(var(--lg-blur));
+  border: 1px solid var(--lg-stroke-soft) !important;
+  border-radius: var(--lg-radius) !important;
+  box-shadow: var(--lg-inset) !important;
+  padding: 14px 16px !important; margin: 0 !important;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease !important;
+}
+.mw-search-result:hover {
+  transform: translateY(-2px) !important;
+  border-color: rgba(91, 140, 255, .42) !important;
+  box-shadow: 0 8px 24px rgba(20, 24, 48, .12), var(--lg-inset) !important;
+}
+.mw-search-result-heading { margin: 0 0 6px !important; line-height: 1.4 !important; }
+.mw-search-result-heading > a {
+  color: var(--lg-link) !important; font-size: 16px !important;
+  font-weight: 700 !important; text-decoration: none !important;
+}
+.mw-search-result-heading > a:hover { text-decoration: underline !important; }
+.mw-search-result .searchalttitle { color: var(--lg-text-mute) !important; font-size: 12px !important; }
+.mw-search-result .searchalttitle a { color: var(--lg-link) !important; }
+.mw-search-result .searchresult {
+  color: var(--lg-text) !important; font-size: 13px !important;
+  line-height: 1.75 !important; margin: 6px 0 !important;
+  display: -webkit-box !important; -webkit-line-clamp: 3 !important;
+  -webkit-box-orient: vertical !important; overflow: hidden !important;
+}
+.mw-search-result .searchmatch {
+  background: rgba(91, 140, 255, .16) !important;
+  color: var(--lg-link) !important; padding: 1px 4px !important;
+  border-radius: 6px !important; font-weight: 600 !important;
+}
+.mw-search-result-data {
+  color: var(--lg-text-mute) !important; font-size: 11px !important;
+  margin-top: 8px !important;
+}
+.mw-search-pager-bottom {
+  background: var(--lg-glass-bg) !important;
+  border: 1px solid var(--lg-stroke-soft) !important;
+  border-radius: var(--lg-radius) !important;
+  padding: 12px 16px !important; margin: 16px 0 0 !important;
+  text-align: center !important; color: var(--lg-text-mute) !important;
+  font-size: 13px !important;
+}
+.mw-search-pager-bottom a {
+  display: inline-block !important; margin: 0 4px !important;
+  padding: 5px 14px !important; border-radius: 999px !important;
+  background: var(--lg-glass-bg-2) !important; color: var(--lg-link) !important;
+  border: 1px solid var(--lg-stroke-soft) !important; text-decoration: none !important;
+}
+.mw-search-pager-bottom a:hover {
+  background: linear-gradient(135deg, ${c1}, ${c2}) !important; color: #fff !important;
+}
+@media (max-width: 768px) {
+  .mw-search-form-wrapper { padding: 12px !important; }
+  #mw-search-top-table .oo-ui-dropdownInputWidget { width: 72px !important; }
+  #mw-search-top-table #ooui-php-1 { flex: 1 1 100% !important; order: 3 !important; max-width: 100% !important; }
+  #mw-search-top-table input[type="submit"],
+  #mw-search-top-table button { order: 4 !important; flex: 1 1 100% !important; width: 100% !important; max-width: 100% !important; margin: 0 !important; box-sizing: border-box !important; }
+  #mw-search-top-table .oo-ui-actionFieldLayout-button { width: 100% !important; margin: 0 !important; }
+  .mw-search-form-wrapper { overflow-x: hidden !important; }
+  #mw-searchoptions table { display: block !important; }
+  #mw-searchoptions tr { display: flex !important; flex-wrap: wrap !important; }
+  .mw-search-result { padding: 12px !important; }
+}
   `;
   }
 
@@ -1801,7 +2040,7 @@ html.ys-lg-dark .lg-btn { background:rgba(255,255,255,.08); color:#e6e9f5; borde
     });
     document.getElementById('lg-dark').addEventListener('click', function () {
       state.dark = !state.dark; this.classList.toggle('on', state.dark);
-      setCfg('dark', state.dark); applyStyle();
+      setCfg('dark', state.dark); applyStyle(); syncHeimuLabel();
       // 明暗独立壁纸：切换模式后恢复对应壁纸与遮罩
       if (getWallDual()) restoreWallpaper();
       else ensureWallMask(getWallOpacity());
@@ -2195,6 +2434,55 @@ html.ys-lg-dark .lg-btn { background:rgba(255,255,255,.08); color:#e6e9f5; borde
   }
 
   /* =========================================================================
+   * 3.10e 搜索页高级选项折叠
+   *      搜索页命名空间复选框过多，默认收进折叠卡，点击展开。
+   * =======================================================================*/
+  function foldSearchOptions() {
+    var fs = document.getElementById('mw-searchoptions');
+    if (!fs || fs.closest('.ys-lg-fold') || fs.dataset.yslgSearch) return;
+    fs.dataset.yslgSearch = '1';
+    var fold = document.createElement('div');
+    fold.className = 'ys-lg-fold ys-lg-search-fold';
+    var head = document.createElement('div');
+    head.className = 'ys-lg-fold-head';
+    var title = document.createElement('span');
+    title.className = 'ys-lg-fold-title';
+    title.textContent = '搜索选项 · 命名空间';
+    var meta = document.createElement('span');
+    meta.className = 'ys-lg-fold-meta';
+    meta.textContent = '点击展开';
+    var arrow = document.createElement('span');
+    arrow.className = 'ys-lg-fold-arrow';
+    head.appendChild(title); head.appendChild(meta); head.appendChild(arrow);
+    var body = document.createElement('div');
+    body.className = 'ys-lg-fold-body';
+    fs.parentNode.insertBefore(fold, fs);
+    body.appendChild(fs);
+    fold.appendChild(head);
+    fold.appendChild(body);
+    head.addEventListener('click', function () {
+      var open = fold.classList.contains('ys-lg-open');
+      meta.textContent = open ? '点击展开' : '点击收起';
+      if (open) {
+        body.style.maxHeight = body.scrollHeight + 'px';
+        requestAnimationFrame(function () {
+          fold.classList.remove('ys-lg-open');
+          body.style.maxHeight = '0px';
+        });
+      } else {
+        fold.classList.add('ys-lg-open');
+        body.style.maxHeight = body.scrollHeight + 'px';
+        body.addEventListener('transitionend', function te(e) {
+          if (e.propertyName === 'max-height' && fold.classList.contains('ys-lg-open')) {
+            body.style.maxHeight = 'none';
+            body.removeEventListener('transitionend', te);
+          }
+        });
+      }
+    });
+  }
+
+  /* =========================================================================
    * 3.10b 烤色 PNG 按钮自动玻璃化
    *      首页/文章页大量按钮颜色烤在 PNG 里（往期活动、了解旅行者酒馆、
    *      创建新页面、刷新页面、前往下载…）。用 canvas 取平均色判断：
@@ -2352,9 +2640,10 @@ html.ys-lg-dark .lg-btn { background:rgba(255,255,255,.08); color:#e6e9f5; borde
   foldH2Sections();
   foldComments();
   foldHomeSections();
+  foldSearchOptions();
   tintHomeBadges();
   tintBakedButtons();
-  setTimeout(function () { foldWikiTables(); foldH2Sections(); foldComments(); foldHomeSections(); tintHomeBadges(); tintBakedButtons(); }, 800);   // 字体/图片加载后补一遍
+  setTimeout(function () { foldWikiTables(); foldH2Sections(); foldComments(); foldHomeSections(); foldSearchOptions(); tintHomeBadges(); tintBakedButtons(); }, 800);   // 字体/图片加载后补一遍
   setTimeout(function () { tintBakedButtons(); foldComments(); foldHomeSections(); }, 2200);   // 图片加载完成后再补一遍
   /* 首页底部区块懒加载：滚动时节流补染徽章与烤色按钮 */
   var tintTimer = null;
@@ -2362,6 +2651,6 @@ html.ys-lg-dark .lg-btn { background:rgba(255,255,255,.08); color:#e6e9f5; borde
     if (tintTimer) return;
     tintTimer = setTimeout(function () { tintTimer = null; tintHomeBadges(); tintBakedButtons(); foldComments(); foldHomeSections(); }, 300);
   }, { passive: true });
-  if (document.body) injectPanel();
-  else document.addEventListener('DOMContentLoaded', injectPanel);
+  if (document.body) { injectPanel(); syncHeimuLabel(); }
+  else document.addEventListener('DOMContentLoaded', function () { injectPanel(); syncHeimuLabel(); });
 })();
